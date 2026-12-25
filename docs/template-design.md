@@ -31,6 +31,7 @@ No `notebooks/`, `files/`, notebook dependencies, notebook hooks, or notebook bo
 
 ## Safety
 
+- End users run `uvx copier copy` against the template **Git URL**; a local clone is only needed to develop the template.
 - Destination directory must be empty before `copier copy`.
 - Do not overwrite non-empty targets.
 - No Sonar or domain-specific manuals tooling in generated projects.

@@ -14,7 +14,7 @@ Documentation for the **cookie-monster** Copier template repository: generating 
 
 | Page | What it covers |
 | --- | --- |
-| [Template usage](template-usage.md) | `uvx copier copy`, Copier answers, `copier update`, and checks inside generated projects |
+| [Template usage](template-usage.md) | `uvx copier copy` from a Git URL (no local clone), Copier answers, `copier update`, and checks in generated projects |
 | [Template design](template-design.md) | Production vs exploratory layout, safety rules, verification, and release scripts |
 
 ## Generated projects

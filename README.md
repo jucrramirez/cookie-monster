@@ -9,7 +9,7 @@ Python **≥ 3.15** · [Apache-2.0](LICENSE) · [Changelog](CHANGELOG.md)
 
 ```mermaid
 flowchart LR
-  A[cookie-monster repo] -->|uvx copier copy| B[Empty target dir]
+  A[Template Git URL] -->|uvx copier copy| B[Empty target dir]
   B --> C{project_mode}
   C -->|production| D[src + tests + CI]
   C -->|exploratory| E[D + notebooks + files/]
@@ -38,13 +38,13 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.15+. Generated projects o
 
 ## Usage
 
-Generate a new project from this repository root:
+Generate a new project **without cloning** this repository (Copier prompts for mode, names, and Python version):
 
 ```bash
-uvx copier copy --trust . /path/to/empty/my-project
+uvx copier copy --trust https://github.com/jucrramirez/cookie-monster.git ./my-app
 ```
 
-Non-interactive flags, mode details, updates, and generated-project checks are in [Template usage](docs/template-usage.md).
+Only the `./my-app` directory remains on disk; the template is fetched from Git. Non-interactive flags, pinned tags (`--vcs-ref`), updates, and checks in generated projects are in [Template usage](docs/template-usage.md).
 
 ## Running tests
 
