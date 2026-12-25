@@ -1,4 +1,6 @@
-# cookie-monster
+<div align="center">
+
+# Cookie Monster
 
 Copier template that scaffolds Python projects in **production** or **exploratory** mode with **uv**, quality gates, and semver checks.
 
@@ -6,6 +8,8 @@ Copier template that scaffolds Python projects in **production** or **explorator
 ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 
 Python **≥ 3.15** · [Apache-2.0](LICENSE) · [Changelog](CHANGELOG.md)
+
+</div>
 
 ```mermaid
 flowchart LR
