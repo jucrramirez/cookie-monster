@@ -32,7 +32,10 @@ Maintain or develop this template:
 
 ```bash
 uv sync --group dev
+uv run pre-commit install
 ```
+
+`pre-commit install` registers the hooks from `.pre-commit-config.yaml` (commit and pre-push).
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.15+. Generated projects only need uv; Copier is invoked via `uvx`.
 
