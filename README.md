@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/cookie-monster-floppy.svg" alt="Cookie Monster template logo: floppy disk with a bitten cookie label" width="200" />
+
 # Cookie Monster
 
 Copier template that scaffolds Python projects in **production** or **exploratory** mode with **uv**, quality gates, and semver checks.
@@ -75,6 +77,7 @@ Passing `ci/quality.sh` means template sources render, generated **production** 
 
 | Path | Purpose |
 | --- | --- |
+| `docs/assets/` | Maintainer branding (logo); not part of the Copier `template/` output |
 | `copier.yml` | Template metadata, questions, and mode-specific excludes |
 | `template/` | Jinja sources rendered into new projects (`.jinja` suffix) |
 | `tests/` | Copier integration and generated-project checks |
