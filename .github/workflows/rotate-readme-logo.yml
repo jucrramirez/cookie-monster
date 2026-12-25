@@ -18,15 +18,19 @@ jobs:
   rotate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Select logo for today (UTC)
         run: bash ci/rotate-readme-logo.sh
 
-      - name: Commit readme-logo.svg if changed
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "chore: rotate README logo"
-          file_pattern: docs/assets/readme-logo.svg
-          skip_dirty_check: true
-          skip_on_empty: true
+      - name: Commit and push readme-logo.svg if changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/assets/readme-logo.svg
+          if git diff --cached --quiet; then
+            echo "readme-logo.svg unchanged; skipping commit"
+            exit 0
+          fi
+          git commit -m "chore: rotate README logo"
+          git push
