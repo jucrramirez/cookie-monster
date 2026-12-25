@@ -1,0 +1,73 @@
+_subdirectory: template
+_min_copier_version: "9.0.0"
+_templates_suffix: .jinja
+_exclude:
+  - "{% if project_mode != 'exploratory' %}notebooks{% endif %}"
+  - "{% if project_mode != 'exploratory' %}files{% endif %}"
+  - >-
+    {% if project_mode != 'exploratory' %}tests/test_exploratory_support.py{% endif %}
+  - >-
+    {% if project_mode != 'exploratory' %}src/{{ package_name }}/paths.py{% endif %}
+  - >-
+    {% if project_mode != 'exploratory' %}src/{{ package_name }}/notebook.py{% endif %}
+
+project_name:
+  type: str
+  help: Kebab-case repository name
+  validator: >-
+    {% if not (project_name | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$')) %}
+    project_name must be kebab-case
+    {% elif (_copier_conf.dst_path | string ~ '/*') | fileglob %}
+    destination directory must be empty
+    {% endif %}
+
+
+package_name:
+  type: str
+  help: Import-safe Python package name
+  default: "{{ project_name | replace('-', '_') }}"
+  validator: >-
+    {% if not (package_name | regex_search('^[a-z_][a-z0-9_]*$')) %}
+    package_name must be a valid Python identifier
+    {% endif %}
+
+project_mode:
+  type: str
+  help: Production project or exploratory notebook project
+  choices:
+    - production
+    - exploratory
+  default: production
+
+python_version:
+  type: str
+  help: Python version for the generated project (minimum 3.15)
+  default: "3.15"
+  validator: >-
+    {% if not (python_version | regex_search('^3\\.(1[5-9]|[2-9][0-9]+)(\\.[0-9]+)?$')) %}
+    python_version must be at least 3.15
+    {% endif %}
+
+author_name:
+  type: str
+  help: Author name
+  default: ""
+
+author_email:
+  type: str
+  help: Author email
+  default: ""
+
+git_remote:
+  type: str
+  help: Optional Git remote URL
+  default: ""
+
+github_repository:
+  type: str
+  help: Optional GitHub slug (owner/repo) for CHANGELOG comparison links
+  default: ""
+  validator: >-
+    {% if github_repository and not (github_repository | regex_search('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')) %}
+    github_repository must be owner/repo
+    {% endif %}

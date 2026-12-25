@@ -1,0 +1,50 @@
+default_stages: [pre-commit]
+default_install_hook_types: [pre-commit, pre-push]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked --no-sync ruff format --check tests
+        language: system
+        files: ^tests/.*\.py$
+        pass_filenames: false
+
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --locked --no-sync ruff check tests
+        language: system
+        files: ^tests/.*\.py$
+        pass_filenames: false
+
+      - id: mypy
+        name: mypy
+        entry: uv run --locked --no-sync mypy tests
+        language: system
+        files: ^tests/.*\.py$
+        pass_filenames: false
+
+      - id: complexipy
+        name: cognitive complexity (limit 15)
+        entry: uv run --locked --no-sync complexipy
+        language: system
+        files: ^tests/.*\.py$
+        pass_filenames: false
+
+      - id: python-conventions
+        name: python conventions (keyword-only, no defaults, no Any, no print)
+        entry: uv run --locked --no-sync pytest tests/unit/test_python_conventions.py -m core -q
+        language: system
+        files: ^(tests/.*\.py|tests/unit/test_python_conventions\.py)$
+        pass_filenames: false

@@ -1,0 +1,89 @@
+# {{ project_name }}
+
+Python project scaffolded from the cookie-monster Copier template (`{{ project_mode }}` mode).
+
+```mermaid
+flowchart LR
+  A[src/{{ package_name }}] --> B[tests]
+  B --> C[scripts/quality.sh]
+  C --> D[CI]
+{% if project_mode == 'exploratory' %}
+  E[notebooks/] --> A
+  F[files/] --> E
+{% endif %}
+```
+
+## Overview
+
+This repository uses **uv** for environments and dependencies, a `src/{{ package_name }}/` layout, and automated quality and versioning checks. Replace this overview with what the project does and who it is for.
+
+## Features
+
+- `src/{{ package_name }}/` package, tests, `docs/`, pre-commit, and GitHub Actions CI.
+- Quality gate: Ruff, mypy, complexipy, import-linter, convention tests, pytest with coverage, pip-audit.
+- Version alignment across `pyproject.toml`, `uv.lock`, `CHANGELOG.md`, and `__version__` via `ci/release.sh`.
+{% if project_mode == 'exploratory' %}
+- Exploratory layout: JupyterLab, starter notebook, `files/` data directories, and notebook bootstrap APIs.
+{% endif %}
+
+## Installation
+
+```bash
+uv sync --group dev
+uv run pre-commit install
+```
+
+Requires [uv](https://docs.astral.sh/uv/) and Python {{ python_version }}+.
+
+## Usage
+
+Import and check the package version:
+
+```bash
+uv run python -c "import {{ package_name }} as pkg; print(pkg.__version__)"
+```
+
+{% if project_mode == 'exploratory' %}
+
+Start JupyterLab:
+
+```bash
+uv run jupyter lab
+```
+
+Open `notebooks/starter.ipynb`. Local data paths live under `files/datasets/`, `files/tmp/`, and `files/exports/`.
+{% endif %}
+
+## Running tests
+
+```bash
+bash scripts/quality.sh
+```
+
+Individual steps: `uv run ruff check .`, `uv run pytest -q`, `uv run pre-commit run --all-files`, `bash ci/release.sh check-consistency`.
+
+## Results
+
+A passing `scripts/quality.sh` run means formatting, linting, types, complexity, imports, conventions, tests (90% coverage on `src/`), dependency audit, pre-commit, and version consistency all succeeded.
+
+## Documentation
+
+- [Contributing](CONTRIBUTING.md) — quality gate, semver, and changelog rules.
+- [Changelog](CHANGELOG.md) — release history.
+- `docs/` — project documentation (add pages as the project grows).
+
+## Update from template
+
+Copier records the template Git URL in `.copier-answers.yml`. From this project root:
+
+```bash
+uvx copier update
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Add a `LICENSE` file and state the license here.

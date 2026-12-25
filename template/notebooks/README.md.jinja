@@ -1,0 +1,16 @@
+# Notebooks
+
+## Execution order
+
+1. `starter.ipynb` — bootstrap, configuration, processing, and cleanup.
+2. Add further notebooks as numbered sections under this directory.
+
+## Inputs and outputs
+
+| Stage | Inputs | Outputs |
+| --- | --- | --- |
+| Configuration | `files/datasets/` (optional local files), `.env` secrets | Uppercase experiment variables in the notebook |
+| Processing | Package APIs under `src/{{ package_name }}/` | Artifacts under `files/exports/`, scratch under `files/tmp/` |
+| Cleanup | Temporary paths created in the run | Removed scratch files; exports retained |
+
+Non-secret defaults use environment variables documented in `.env.example`. Secrets stay in `.env` only.
