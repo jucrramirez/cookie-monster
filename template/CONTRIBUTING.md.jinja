@@ -1,0 +1,36 @@
+# Contributing
+
+## Quality gate
+
+```bash
+bash scripts/quality.sh
+```
+
+## Versioning
+
+Release versions use **MAJOR.MINOR.PATCH** and must stay aligned across:
+
+- `pyproject.toml` (`project.version`)
+- `uv.lock` (this package’s locked version — run `uv lock` after changing the version)
+- `CHANGELOG.md` (top `## [x.y.z]` section, above `[Unreleased]`)
+- `src/{{ package_name }}/__init__.py` (`__version__`)
+
+Verify locally:
+
+```bash
+bash ci/release.sh check-consistency
+```
+
+### Pull requests
+
+Bump `project.version` and add a `## [x.y.z]` section to `CHANGELOG.md` for user-visible changes. CI runs:
+
+```bash
+bash ci/release.sh check-bump origin/<base-branch>
+```
+
+The new version must be **greater than** the version on the merge base (tags must not already exist for that version).
+
+### Releases
+
+Push a `v*` tag after merging. The release workflow runs `check-consistency` and `scripts/quality.sh`.

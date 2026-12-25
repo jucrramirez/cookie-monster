@@ -1,0 +1,15 @@
+from {{ package_name }}.notebook import NotebookSession
+from {{ package_name }}.paths import DATASETS_DIR, EXPORTS_DIR, FILES_ROOT, PROJECT_ROOT, TMP_DIR
+
+
+def test_path_constants_resolve_under_project_root() -> None:
+    assert PROJECT_ROOT.is_dir()
+    assert DATASETS_DIR == FILES_ROOT / "datasets"
+    assert TMP_DIR == FILES_ROOT / "tmp"
+    assert EXPORTS_DIR == FILES_ROOT / "exports"
+
+
+def test_notebook_session_bootstrap() -> None:
+    session = NotebookSession.start(module_name="{{ package_name }}.tests.support")
+    assert session.config.app_env
+    assert session.logger.name.endswith("support")

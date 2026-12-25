@@ -1,0 +1,38 @@
+# {{ project_name }}
+
+Generated from the cookie-monster Copier template in `{{ project_mode }}` mode.
+
+## Setup
+
+```bash
+uv sync --group dev
+```
+
+## Checks
+
+```bash
+bash scripts/quality.sh
+```
+
+Or run steps individually: `uv run ruff check .`, `uv run pytest -q`, `uv run pre-commit run --all-files`.
+
+Version alignment (`pyproject.toml`, `uv.lock`, `CHANGELOG.md`, `__version__`) and PR bump rules are documented in [CONTRIBUTING.md](CONTRIBUTING.md). Check with `bash ci/release.sh check-consistency`.
+
+{% if project_mode == 'exploratory' %}
+
+## Notebooks
+
+Install includes **JupyterLab**, **ipykernel**, and **nbstripout** for notebook work.
+
+```bash
+uv run jupyter lab
+```
+
+Open `notebooks/starter.ipynb`, or create new notebooks under `notebooks/`. Use paths under `files/datasets/`, `files/tmp/`, and `files/exports/` for local data.
+{% endif %}
+
+## Update from template
+
+```bash
+uvx copier update
+```

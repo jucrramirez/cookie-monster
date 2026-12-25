@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AI / agent tooling (local; not part of the published template)
+.opencode/
+.boffin/
+.superpowers/
+docs/superpowers/
+.cursor/
+.agents/
+.claude/
+opencode.json
+
+# Template repository local artifacts
+pytest.xml
+template-tests/

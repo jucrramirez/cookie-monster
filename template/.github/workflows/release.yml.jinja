@@ -1,0 +1,22 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "{{ python_version }}"
+
+      - name: Version consistency
+        run: bash ci/release.sh check-consistency
+
+      - name: Quality
+        run: bash scripts/quality.sh

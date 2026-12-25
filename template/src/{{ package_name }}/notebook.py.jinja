@@ -1,0 +1,32 @@
+"""Notebook session bootstrap for exploratory workflows."""
+
+from __future__ import annotations
+
+import logging
+import os
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class NotebookConfig:
+    app_env: str
+
+
+@dataclass(frozen=True, slots=True)
+class NotebookSession:
+    config: NotebookConfig
+    logger: logging.Logger
+
+    @classmethod
+    def start(cls, *, module_name: str) -> NotebookSession:
+        logger = logging.getLogger(module_name)
+        if not logger.handlers:
+            handler = logging.StreamHandler()
+            formatter = logging.Formatter("%(levelname)s %(name)s: %(message)s")
+            handler.setFormatter(formatter)
+            logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+        app_env = os.environ.get("APP_ENV", "local")
+        config = NotebookConfig(app_env=app_env)
+        logger.info("Notebook session started (APP_ENV=%s)", config.app_env)
+        return cls(config=config, logger=logger)

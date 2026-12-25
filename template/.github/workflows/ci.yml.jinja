@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "{{ python_version }}"
+
+      - name: Version bump policy
+        if: github.event_name == 'pull_request'
+        run: bash ci/release.sh check-bump "origin/${{ '{{' }} github.base_ref {{ '}}' }}"
+
+      - name: Version consistency
+        run: bash ci/release.sh check-consistency
+
+      - name: Quality
+        run: bash scripts/quality.sh
