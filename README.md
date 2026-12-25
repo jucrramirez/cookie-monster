@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/cookie-monster-floppy.svg" alt="Cookie Monster template logo: floppy disk with a bitten cookie label" width="200" />
+<img src="docs/assets/readme-logo.svg" alt="Cookie Monster template logo (rotates every 3 UTC days)" width="200" />
 
 # Cookie Monster
 
@@ -77,7 +77,7 @@ Passing `ci/quality.sh` means template sources render, generated **production** 
 
 | Path | Purpose |
 | --- | --- |
-| `docs/assets/` | Maintainer branding (logo); not part of the Copier `template/` output |
+| `docs/assets/` | Maintainer logos (`readme-logo.svg` rotates every 3 UTC days via CI); not copied by Copier |
 | `copier.yml` | Template metadata, questions, and mode-specific excludes |
 | `template/` | Jinja sources rendered into new projects (`.jinja` suffix) |
 | `tests/` | Copier integration and generated-project checks |

@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t d">
+  <title id="t">cookie-monster logo, Tamagotchi edition</title>
+  <style>.ring{transform-origin:128px 32px;animation:swing 3s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.pet{animation:pet 1.6s steps(1,end) infinite}
+@keyframes pet{0%{transform:translateY(0)}25%{transform:translateY(-5px)}50%{transform:translateY(0)}75%{transform:translate(-3px,-5px)}}
+.b4{animation:blink 1s steps(1,end) infinite}
+@keyframes blink{50%{opacity:0}}
+.btns circle{transform-box:fill-box;transform-origin:center;animation:press 3.6s steps(1,end) infinite}
+.btns circle:nth-child(2){animation-delay:1.2s}
+.btns circle:nth-child(3){animation-delay:2.4s}
+@keyframes press{0%{transform:scale(.82)}10%{transform:scale(1)}}
+.cr{animation:blink 1.4s steps(1,end) infinite}
+.cr3{animation-delay:.7s}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+  <desc id="d">An egg-shaped virtual pet device whose screen shows a pixel cookie pet with a bite taken out, a hunger bar and three buttons.</desc>
+  <circle class="ring" cx="128" cy="18" r="11" fill="none" stroke="#8C96A5" stroke-width="5"/>
+  <path d="M128 30C184 30 224 98 224 156C224 206 182 242 128 242C74 242 32 206 32 156C32 98 72 30 128 30Z" fill="#2FB5A8" stroke="#145A63" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M70 90C84 58 104 44 122 40" fill="none" stroke="#7FE0D4" stroke-width="5" stroke-linecap="round"/>
+  <rect x="80" y="72" width="96" height="92" rx="10" fill="#B7CC8E" stroke="#145A63" stroke-width="5"/>
+  <g shape-rendering="crispEdges">
+    <rect x="90" y="84" width="7" height="6" fill="#2D3B1E" stroke="#2D3B1E" stroke-width="1"/><rect x="100" y="84" width="7" height="6" fill="#2D3B1E" stroke="#2D3B1E" stroke-width="1"/><rect x="110" y="84" width="7" height="6" fill="#2D3B1E" stroke="#2D3B1E" stroke-width="1"/><rect class="b4" x="120" y="84" width="7" height="6" fill="#2D3B1E" stroke="#2D3B1E" stroke-width="1"/><rect x="130" y="84" width="7" height="6" fill="none" stroke="#2D3B1E" stroke-width="1"/>
+    <g class="pet">
+    <rect x="101" y="120" width="5" height="5" fill="#4E2F16"/>
+    <rect x="101" y="125" width="5" height="5" fill="#4E2F16"/>
+    <rect x="101" y="130" width="5" height="5" fill="#4E2F16"/>
+    <rect x="106" y="110" width="5" height="5" fill="#4E2F16"/>
+    <rect x="106" y="115" width="5" height="5" fill="#4E2F16"/>
+    <rect x="106" y="120" width="5" height="5" fill="#D9A25E"/>
+    <rect x="106" y="125" width="5" height="5" fill="#D9A25E"/>
+    <rect x="106" y="130" width="5" height="5" fill="#D9A25E"/>
+    <rect x="106" y="135" width="5" height="5" fill="#4E2F16"/>
+    <rect x="106" y="140" width="5" height="5" fill="#4E2F16"/>
+    <rect x="111" y="105" width="5" height="5" fill="#4E2F16"/>
+    <rect x="111" y="110" width="5" height="5" fill="#D9A25E"/>
+    <rect x="111" y="115" width="5" height="5" fill="#D9A25E"/>
+    <rect x="111" y="120" width="5" height="5" fill="#D9A25E"/>
+    <rect x="111" y="125" width="5" height="5" fill="#D9A25E"/>
+    <rect x="111" y="130" width="5" height="5" fill="#7A4A22"/>
+    <rect x="111" y="135" width="5" height="5" fill="#D9A25E"/>
+    <rect x="111" y="140" width="5" height="5" fill="#D9A25E"/>
+    <rect x="111" y="145" width="5" height="5" fill="#4E2F16"/>
+    <rect x="116" y="105" width="5" height="5" fill="#4E2F16"/>
+    <rect x="116" y="110" width="5" height="5" fill="#D9A25E"/>
+    <rect x="116" y="115" width="5" height="5" fill="#D9A25E"/>
+    <rect x="116" y="120" width="5" height="5" fill="#2A1608"/>
+    <rect x="116" y="125" width="5" height="5" fill="#D9A25E"/>
+    <rect x="116" y="130" width="5" height="5" fill="#D9A25E"/>
+    <rect x="116" y="135" width="5" height="5" fill="#2A1608"/>
+    <rect x="116" y="140" width="5" height="5" fill="#D9A25E"/>
+    <rect x="116" y="145" width="5" height="5" fill="#4E2F16"/>
+    <rect x="121" y="100" width="5" height="5" fill="#4E2F16"/>
+    <rect x="121" y="105" width="5" height="5" fill="#D9A25E"/>
+    <rect x="121" y="110" width="5" height="5" fill="#D9A25E"/>
+    <rect x="121" y="115" width="5" height="5" fill="#D9A25E"/>
+    <rect x="121" y="120" width="5" height="5" fill="#D9A25E"/>
+    <rect x="121" y="125" width="5" height="5" fill="#7A4A22"/>
+    <rect x="121" y="130" width="5" height="5" fill="#D9A25E"/>
+    <rect x="121" y="135" width="5" height="5" fill="#D9A25E"/>
+    <rect x="121" y="140" width="5" height="5" fill="#2A1608"/>
+    <rect x="121" y="145" width="5" height="5" fill="#D9A25E"/>
+    <rect x="121" y="150" width="5" height="5" fill="#4E2F16"/>
+    <rect x="126" y="100" width="5" height="5" fill="#4E2F16"/>
+    <rect x="126" y="105" width="5" height="5" fill="#D9A25E"/>
+    <rect x="126" y="110" width="5" height="5" fill="#7A4A22"/>
+    <rect x="126" y="115" width="5" height="5" fill="#D9A25E"/>
+    <rect x="126" y="120" width="5" height="5" fill="#D9A25E"/>
+    <rect x="126" y="125" width="5" height="5" fill="#D9A25E"/>
+    <rect x="126" y="130" width="5" height="5" fill="#D9A25E"/>
+    <rect x="126" y="135" width="5" height="5" fill="#D9A25E"/>
+    <rect x="126" y="140" width="5" height="5" fill="#2A1608"/>
+    <rect x="126" y="145" width="5" height="5" fill="#D9A25E"/>
+    <rect x="126" y="150" width="5" height="5" fill="#4E2F16"/>
+    <rect x="131" y="100" width="5" height="5" fill="#4E2F16"/>
+    <rect x="131" y="105" width="5" height="5" fill="#4E2F16"/>
+    <rect x="131" y="110" width="5" height="5" fill="#4E2F16"/>
+    <rect x="131" y="115" width="5" height="5" fill="#4E2F16"/>
+    <rect x="131" y="120" width="5" height="5" fill="#2A1608"/>
+    <rect x="131" y="125" width="5" height="5" fill="#D9A25E"/>
+    <rect x="131" y="130" width="5" height="5" fill="#D9A25E"/>
+    <rect x="131" y="135" width="5" height="5" fill="#2A1608"/>
+    <rect x="131" y="140" width="5" height="5" fill="#D9A25E"/>
+    <rect x="131" y="145" width="5" height="5" fill="#D9A25E"/>
+    <rect x="131" y="150" width="5" height="5" fill="#4E2F16"/>
+    <rect x="136" y="120" width="5" height="5" fill="#4E2F16"/>
+    <rect x="136" y="125" width="5" height="5" fill="#D9A25E"/>
+    <rect x="136" y="130" width="5" height="5" fill="#7A4A22"/>
+    <rect x="136" y="135" width="5" height="5" fill="#D9A25E"/>
+    <rect x="136" y="140" width="5" height="5" fill="#D9A25E"/>
+    <rect x="136" y="145" width="5" height="5" fill="#4E2F16"/>
+    <rect x="141" y="125" width="5" height="5" fill="#4E2F16"/>
+    <rect x="141" y="130" width="5" height="5" fill="#D9A25E"/>
+    <rect x="141" y="135" width="5" height="5" fill="#D9A25E"/>
+    <rect x="141" y="140" width="5" height="5" fill="#D9A25E"/>
+    <rect x="141" y="145" width="5" height="5" fill="#4E2F16"/>
+    <rect x="146" y="125" width="5" height="5" fill="#4E2F16"/>
+    <rect x="146" y="130" width="5" height="5" fill="#D9A25E"/>
+    <rect x="146" y="135" width="5" height="5" fill="#4E2F16"/>
+    <rect x="146" y="140" width="5" height="5" fill="#4E2F16"/>
+    <rect x="151" y="125" width="5" height="5" fill="#4E2F16"/>
+    <rect x="151" y="130" width="5" height="5" fill="#4E2F16"/>
+    </g>
+    <rect class="cr" x="94" y="152" width="4" height="4" fill="#2D3B1E"/>
+    <rect class="cr" x="160" y="140" width="4" height="4" fill="#2D3B1E"/>
+    <rect class="cr cr3" x="152" y="150" width="3" height="3" fill="#2D3B1E"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="700" fill="#2D3B1E" font-size="7" text-anchor="start">
+    <text x="90" y="80">HUNGER</text>
+  </g>
+  <g class="btns" fill="#F2C94C" stroke="#145A63" stroke-width="4">
+    <circle cx="98" cy="203" r="10"/>
+    <circle cx="128" cy="212" r="10"/>
+    <circle cx="158" cy="203" r="10"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="700" fill="#145A63" font-size="8" text-anchor="middle">
+    <text x="98" y="206">A</text><text x="128" y="215">B</text><text x="158" y="206">C</text>
+  </g>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" width="420" height="260" role="img" aria-labelledby="t d">
+  <title id="t">cookie-monster logo, animated Clippy parody</title>
+  <style>
+  .clip{transform-origin:112px 240px;animation:wig 3s ease-in-out infinite}
+  @keyframes wig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  .eyes ellipse{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+  @keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+  .pupils{animation:look 6s ease-in-out infinite}
+  @keyframes look{0%,20%{transform:translate(0,0)}30%,50%{transform:translate(5px,-3px)}60%,80%{transform:translate(-4px,3px)}100%{transform:translate(0,0)}}
+  .brows{animation:brow 6s ease-in-out infinite}
+  @keyframes brow{0%,25%,100%{transform:translateY(0)}35%,50%{transform:translateY(-5px)}}
+  .bubble{transform-origin:176px 118px;animation:pop 10s infinite}
+  @keyframes pop{0%{transform:scale(0)}5%{transform:scale(1.08)}8%,94%{transform:scale(1)}100%{transform:scale(0)}}
+  .l1{animation:l1 10s infinite}.l2{animation:l2 10s infinite}.l3{animation:l3 10s infinite}.l4{animation:l4 10s infinite}.btn{animation:l5 10s infinite}
+  @keyframes l1{0%,9%{opacity:0}11%,94%{opacity:1}100%{opacity:0}}
+  @keyframes l2{0%,17%{opacity:0}19%,94%{opacity:1}100%{opacity:0}}
+  @keyframes l3{0%,27%{opacity:0}29%,94%{opacity:1}100%{opacity:0}}
+  @keyframes l4{0%,35%{opacity:0}37%,94%{opacity:1}100%{opacity:0}}
+  @keyframes l5{0%,45%{opacity:0}47%,94%{opacity:1}100%{opacity:0}}
+  .yes{animation:yes 10s infinite}
+  @keyframes yes{0%,60%{fill:#fff}64%,70%{fill:#B7E4A0}74%,100%{fill:#fff}}
+  .bite{animation:eat 10s steps(1,end) infinite}
+  @keyframes eat{0%,66%{r:15px}72%{r:24px}78%{r:31px}84%,100%{r:15px}}
+  .cookie{transform-box:fill-box;transform-origin:center;animation:wob 1.2s ease-in-out infinite}
+  @keyframes wob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+  </style>
+  <desc id="d">A googly-eyed paperclip asks if you want it to eat the boilerplate, next to a cookie that gets bitten.</desc>
+  <defs>
+    <mask id="bite"><rect width="420" height="260" fill="#fff"/><circle class="bite" cx="330" cy="188" r="15" fill="#000"/></mask>
+  </defs>
+  <g class="clip">
+    <path d="M96 200V110a16 16 0 0 1 32 0V205a34 34 0 0 1-68 0V90a52 52 0 0 1 104 0V180" fill="none" stroke="#3F4A5C" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M96 200V110a16 16 0 0 1 32 0V205a34 34 0 0 1-68 0V90a52 52 0 0 1 104 0V180" fill="none" stroke="#B8C3D4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="eyes" stroke="#2B2B2B" stroke-width="3">
+      <ellipse cx="99" cy="122" rx="11" ry="14" fill="#FFFFFF"/>
+      <ellipse cx="126" cy="122" rx="11" ry="14" fill="#FFFFFF"/>
+    </g>
+    <g class="pupils" fill="#2B2B2B"><circle cx="102" cy="126" r="5"/><circle cx="129" cy="126" r="5"/></g>
+    <path class="brows" d="M86 100q12-12 24-4M115 96q12-8 24 4" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g class="bubble">
+    <path d="M176 118L196 96V130Z" fill="#FFF3A3" stroke="#5B4A00" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="192" y="30" width="216" height="160" rx="12" fill="#FFF3A3" stroke="#5B4A00" stroke-width="3"/>
+    <path d="M193 98L197 118L193 130Z" fill="#FFF3A3"/>
+    <g font-family="Tahoma, Verdana, Arial, sans-serif" font-size="14" font-weight="700" fill="#2B2B2B">
+      <text class="l1" x="206" y="56">It looks like you're</text>
+      <text class="l2" x="206" y="76">starting a new repo.</text>
+      <text class="l3" x="206" y="100">Want me to eat the</text>
+      <text class="l4" x="206" y="120">boilerplate?</text>
+    </g>
+    <g class="btn" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="12" font-weight="700" fill="#2B2B2B" text-anchor="middle">
+      <rect class="yes" x="206" y="140" width="90" height="30" rx="6" fill="#FFFFFF" stroke="#5B4A00" stroke-width="2"/>
+      <text x="251" y="160">Yes, nom nom</text>
+      <rect x="306" y="140" width="86" height="30" rx="6" fill="#FFFFFF" stroke="#5B4A00" stroke-width="2"/>
+      <text x="349" y="160">Keep my mess</text>
+    </g>
+  </g>
+  <g class="cookie">
+    <g mask="url(#bite)"><circle cx="316" cy="206" r="32" fill="#D9A25E" stroke="#8A5A2B" stroke-width="4"/></g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="700" fill="#4E2F16" text-anchor="middle" font-size="13">
+      <text x="302" y="204">{}</text><text x="322" y="226">{{ }}</text>
+    </g>
+  </g>
+</svg>

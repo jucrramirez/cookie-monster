@@ -1,0 +1,31 @@
+name: Rotate README logo
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - docs/assets/cookie-monster-*-animated.svg
+      - ci/rotate-readme-logo.sh
+      - .github/workflows/rotate-readme-logo.yml
+
+permissions:
+  contents: write
+
+jobs:
+  rotate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select logo for today (UTC)
+        run: bash ci/rotate-readme-logo.sh
+
+      - name: Commit readme-logo.svg if changed
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: rotate README logo"
+          file_pattern: docs/assets/readme-logo.svg
+          skip_dirty_check: true

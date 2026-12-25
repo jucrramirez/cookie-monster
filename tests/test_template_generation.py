@@ -113,8 +113,9 @@ def test_generation_records_answers_and_common_files(*, tmp_path: Path, mode: st
     assert (target / "CONTRIBUTING.md").exists()
     assert (target / "scripts/quality.sh").exists()
     assert (target / ".env.example").exists()
-    assert not (target / "cookie-monster-floppy.svg").exists()
     assert not (target / "docs" / "assets").exists()
+    assert not list(target.rglob("cookie-monster-*-animated.svg"))
+    assert not (target / "docs" / "assets" / "readme-logo.svg").exists()
     example_env = (target / ".env.example").read_text()
     assert "RAW_MANUALS" not in example_env
     assert "MANUALS_PARSER" not in example_env
