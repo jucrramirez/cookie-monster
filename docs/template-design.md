@@ -6,6 +6,7 @@ Cookie-monster is one Copier template with two mutually exclusive generated layo
 
 ## Goals
 
+- Copier renders only the `template/` subdirectory; maintainer paths such as `docs/assets/` (repository logo) are never copied into generated projects.
 - One template, two modes: `production` and `exploratory`.
 - Python version comes from Copier (`python_version`) and must appear in `.python-version`, `requires-python`, and Ruff target settings.
 - Generated projects use **uv** only (no pip/venv/poetry/conda).
