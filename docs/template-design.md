@@ -6,7 +6,7 @@ Cookie-monster is one Copier template with two mutually exclusive generated layo
 
 ## Goals
 
-- Copier renders only the `template/` subdirectory; maintainer paths such as `docs/assets/` (repository logo) are never copied into generated projects.
+- Copier renders only the `template/` subdirectory; maintainer paths such as `docs/assets/` (animated logos and `readme-logo.svg`) are never copied into generated projects. README logo rotation (every 3 UTC days) is handled by `ci/rotate-readme-logo.sh` and `.github/workflows/rotate-readme-logo.yml`.
 - One template, two modes: `production` and `exploratory`.
 - Python version comes from Copier (`python_version`) and must appear in `.python-version`, `requires-python`, and Ruff target settings.
 - Generated projects use **uv** only (no pip/venv/poetry/conda).
