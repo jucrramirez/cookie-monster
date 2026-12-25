@@ -29,3 +29,4 @@ jobs:
           commit_message: "chore: rotate README logo"
           file_pattern: docs/assets/readme-logo.svg
           skip_dirty_check: true
+          skip_on_empty: true
