@@ -62,3 +62,12 @@ git_remote:
   type: str
   help: Optional Git remote URL
   default: ""
+
+github_repository:
+  type: str
+  help: Optional GitHub slug (owner/repo) for CHANGELOG comparison links
+  default: ""
+  validator: >-
+    {% if github_repository and not (github_repository | regex_search('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')) %}
+    github_repository must be owner/repo
+    {% endif %}

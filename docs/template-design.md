@@ -2,6 +2,8 @@
 
 Cookie-monster is one Copier template with two mutually exclusive generated layouts. This page is the maintained summary for contributors; it replaces ad hoc agent-generated planning notes.
 
+[← Documentation index](README.md)
+
 ## Goals
 
 - One template, two modes: `production` and `exploratory`.

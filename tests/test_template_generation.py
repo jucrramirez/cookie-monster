@@ -22,7 +22,13 @@ class CopierHarness:
     def __init__(self, *, repo_root: Path) -> None:
         self._template_src = str(repo_root)
 
-    def run(self, *, cmd: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+    def run(
+        self,
+        *,
+        cmd: list[str],
+        cwd: Path,
+        check: bool,
+    ) -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
         env.pop("VIRTUAL_ENV", None)
         env["PATH"] = str(Path.home() / ".local/bin") + os.pathsep + env.get("PATH", "")
@@ -32,7 +38,7 @@ class CopierHarness:
             env=env,
             text=True,
             capture_output=True,
-            check=False,
+            check=check,
         )
 
     def copy_template(
@@ -62,6 +68,7 @@ class CopierHarness:
                 str(target),
             ],
             cwd=tmp_path,
+            check=False,
         )
         assert result.returncode == 0, result.stdout + result.stderr
         return target
@@ -166,6 +173,7 @@ def test_nonempty_target_is_not_overwritten(*, tmp_path: Path) -> None:
             str(target),
         ],
         cwd=tmp_path,
+        check=False,
     )
     assert keep_file.read_text() == "preserve me"
     assert result.returncode != 0 or not (target / "pyproject.toml").exists()
@@ -249,14 +257,14 @@ def test_exploratory_includes_notebook_layout(*, tmp_path: Path) -> None:
 @pytest.mark.parametrize("mode", ["production", "exploratory"])
 def test_generated_project_passes_quality_commands(*, tmp_path: Path, mode: str) -> None:
     target = HARNESS.copy_template(tmp_path=tmp_path, mode=mode, scenario=QUALITY_SCENARIO)
-    init_git = HARNESS.run(cmd=["git", "init"], cwd=target)
+    init_git = HARNESS.run(cmd=["git", "init"], cwd=target, check=False)
     assert init_git.returncode == 0, init_git.stdout + init_git.stderr
     pyproject = (target / "pyproject.toml").read_text()
     assert "complexipy" in pyproject
     assert "import-linter" in pyproject
     assert "mypy" in pyproject
     assert "pip-audit" in pyproject
-    quality = HARNESS.run(cmd=["bash", "scripts/quality.sh"], cwd=target)
+    quality = HARNESS.run(cmd=["bash", "scripts/quality.sh"], cwd=target, check=False)
     assert quality.returncode == 0, quality.stdout + quality.stderr
 
 

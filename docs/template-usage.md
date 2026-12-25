@@ -2,6 +2,8 @@
 
 Generate a new project from the **cookie-monster repository root** (the directory that contains `copier.yml` and `template/`). This is not the same as running Copier inside a project that was already generated from the template.
 
+[← Documentation index](README.md)
+
 ## Generate a project
 
 ```bash
@@ -17,6 +19,7 @@ uvx copier copy --trust --defaults \
   --data project_name=my-app \
   --data project_mode=production \
   --data python_version=3.15 \
+  --data github_repository=acme/my-app \
   /path/to/cookie-monster ./my-app
 ```
 

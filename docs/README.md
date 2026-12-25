@@ -1,14 +1,25 @@
-# Documentation
+# cookie-monster documentation
 
-Cookie-monster is a Copier template repository. These pages describe how to use and change the template.
+Documentation for the **cookie-monster** Copier template repository: generating projects, operating generated repos, and maintaining the template.
 
-## Generate and operate
+## Choose your path
 
-- [Template usage](template-usage.md) — `uvx copier copy`, answers, updates, and checks in generated projects.
+| I want to… | Open |
+| --- | --- |
+| **Generate** a new Python project from the template | [Template usage](template-usage.md) |
+| **Understand** modes, layout, and constraints | [Template design](template-design.md) |
+| **Maintain** this repository | [Repository README](../README.md#contributing) |
 
-## Maintain the template
+## Pages
 
-- [Template design](template-design.md) — modes, generated layout, and constraints.
+| Page | What it covers |
+| --- | --- |
+| [Template usage](template-usage.md) | `uvx copier copy`, Copier answers, `copier update`, and checks inside generated projects |
+| [Template design](template-design.md) | Production vs exploratory layout, safety rules, verification, and release scripts |
+
+## Generated projects
+
+Child projects receive their own `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/`, and tooling from `template/`. They do not include this maintainer `docs/` tree. After generation, start from the project `README.md` and `CONTRIBUTING.md`.
 
 ## Repository layout
 
@@ -17,6 +28,4 @@ Cookie-monster is a Copier template repository. These pages describe how to use 
 | `copier.yml` | Copier questions, validation, and mode-specific excludes |
 | `template/` | Jinja sources rendered into generated projects |
 | `tests/` | Integration tests that run `uvx copier copy` into temporary directories |
-| `docs/` | Human-facing documentation for this repository |
-
-Generated projects receive their own `README.md`, `docs/`, and tooling from `template/`; they do not include this maintainer tree.
+| `docs/` | Maintainer documentation (this index) |

@@ -1,4 +1,8 @@
-from {{ package_name }}.notebook import NotebookSession
+import os
+
+import pytest
+
+from {{ package_name }}.notebook import MissingAppEnvError, NotebookSession
 from {{ package_name }}.paths import DATASETS_DIR, EXPORTS_DIR, FILES_ROOT, PROJECT_ROOT, TMP_DIR
 
 
@@ -10,6 +14,37 @@ def test_path_constants_resolve_under_project_root() -> None:
 
 
 def test_notebook_session_bootstrap() -> None:
-    session = NotebookSession.start(module_name="{{ package_name }}.tests.support")
-    assert session.config.app_env
+    previous_app_env = os.environ.get("APP_ENV")
+    os.environ["APP_ENV"] = "local"
+    try:
+        session = NotebookSession.start(module_name="{{ package_name }}.tests.support")
+    finally:
+        if previous_app_env is None:
+            os.environ.pop("APP_ENV", None)
+        else:
+            os.environ["APP_ENV"] = previous_app_env
+    assert session.config.app_env == "local"
     assert session.logger.name.endswith("support")
+
+
+def test_notebook_session_requires_app_env() -> None:
+    previous_app_env = os.environ.pop("APP_ENV", None)
+    try:
+        with pytest.raises(MissingAppEnvError):
+            NotebookSession.start(module_name="{{ package_name }}.tests.support")
+    finally:
+        if previous_app_env is not None:
+            os.environ["APP_ENV"] = previous_app_env
+
+
+def test_notebook_session_rejects_blank_app_env() -> None:
+    previous_app_env = os.environ.get("APP_ENV")
+    os.environ["APP_ENV"] = "   "
+    try:
+        with pytest.raises(MissingAppEnvError):
+            NotebookSession.start(module_name="{{ package_name }}.tests.support")
+    finally:
+        if previous_app_env is None:
+            os.environ.pop("APP_ENV", None)
+        else:
+            os.environ["APP_ENV"] = previous_app_env
