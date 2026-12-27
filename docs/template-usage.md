@@ -8,7 +8,7 @@ Use Copier to create a project from the **cookie-monster** template. You do **no
 
 Requires [uv](https://docs.astral.sh/uv/) (for `uvx`). Copier downloads the template into its cache; your machine keeps the **output directory only**.
 
-Interactive (Copier prompts for `project_name`, `project_mode`, Python version, and optional metadata):
+Interactive (Copier prompts for `git_remote` first; when it is a URL, `project_name` is derived from the repository name, otherwise Copier asks for it. It then prompts for `project_mode`, Python version, and optional metadata):
 
 ```bash
 uvx copier copy --trust https://github.com/jucrramirez/cookie-monster.git ./my-app
@@ -39,20 +39,20 @@ uvx copier copy --trust --defaults \
   https://github.com/jucrramirez/cookie-monster.git ./my-app
 ```
 
-Set `project_mode` to `exploratory` for notebooks and JupyterLab. Set `github_repository` to your `owner/repo` on GitHub so `CHANGELOG.md` gets comparison links; when `git_remote` is a GitHub URL, the slug is parsed from it automatically and this question is skipped.
+Set `project_mode` to `exploratory` for notebooks and JupyterLab. Set `github_repository` to your `owner/repo` on GitHub so `CHANGELOG.md` gets comparison links; when `git_remote` is a GitHub URL, the slug is parsed from it automatically and this question is skipped. If you pass `git_remote`, `project_name` defaults to the normalized repository name (for example `https://github.com/acme/My-App.git` becomes `my-app`) and is not prompted; pass `--data project_name=...` to override it.
 
 ### Copier questions
 
 | Question | Purpose |
 | --- | --- |
 | `confirm_overwrite` | Asked only for non-empty destinations without `.copier-answers.yml`; require `true` to allow replacing files |
-| `project_name` | Kebab-case directory and distribution name |
+| `git_remote` | Asked first; optional full Git remote URL passed to `scripts/bootstrap.sh` for GitHub setup, e.g. `https://github.com/acme/my-app.git` or `git@github.com:acme/my-app.git`. The repository name is derived from it when possible |
+| `project_name` | Kebab-case directory and distribution name; normalized from the repository name in `git_remote` when possible, otherwise asked (and still overridable with `--data project_name=...`) |
 | `package_name` | Python import name (defaults from `project_name`) |
 | `project_mode` | `production` or `exploratory` |
 | `python_version` | Minimum Python for the generated project (default `3.15`) |
 | `author_name` / `author_email` | Optional `pyproject.toml` authors |
-| `git_remote` | Optional full Git remote URL passed to `scripts/bootstrap.sh` for GitHub setup, e.g. `https://github.com/acme/my-app.git` or `git@github.com:acme/my-app.git` |
-| `github_repository` | Optional `owner/repo` slug (not a URL) for changelog release links; auto-filled from a GitHub `git_remote` |
+| `github_repository` | Optional `owner/repo` slug (not a URL) for changelog release links; derived from a GitHub `git_remote` and skipped when derived |
 
 Answers are saved in the generated `.copier-answers.yml` together with the template URL so `uvx copier update` can fetch changes later.
 

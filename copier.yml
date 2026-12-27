@@ -1,5 +1,5 @@
 _subdirectory: template
-_min_copier_version: "9.0.0"
+_min_copier_version: "9.19.0"
 _templates_suffix: .jinja
 _exclude:
   - "{% if project_mode != 'exploratory' %}notebooks{% endif %}"
@@ -34,9 +34,24 @@ confirm_overwrite:
     Refusing to copy into a non-empty destination. Answer yes to continue or press Ctrl-C to cancel.
     {% endif %}
 
+git_remote:
+  type: str
+  help: >-
+    Optional Git remote URL passed to scripts/bootstrap.sh for GitHub setup,
+    e.g. https://github.com/OWNER/REPO.git or git@github.com:OWNER/REPO.git.
+    Leave blank to skip GitHub setup. The repository name is derived from this URL.
+  default: ""
+
 project_name:
   type: str
-  help: Kebab-case repository name
+  help: >-
+    Kebab-case repository name. Derived from git_remote when possible;
+    asked only when no usable repository name can be derived.
+  default: >-
+    {{ (git_remote | regex_replace('/+$', '') | regex_replace('\\.git$', '') | regex_replace('^.*[/:]', '')) | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') }}
+  ask: >-
+    {% set name = (git_remote | regex_replace('/+$', '') | regex_replace('\\.git$', '') | regex_replace('^.*[/:]', '')) | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') %}
+    {{ not (git_remote and (name | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$'))) }}
   validator: >-
     {% if not (project_name | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$')) %}
     project_name must be kebab-case
@@ -77,14 +92,6 @@ author_name:
 author_email:
   type: str
   help: Author email
-  default: ""
-
-git_remote:
-  type: str
-  help: >-
-    Optional Git remote URL passed to scripts/bootstrap.sh for GitHub setup,
-    e.g. https://github.com/OWNER/REPO.git or git@github.com:OWNER/REPO.git.
-    Leave blank to skip GitHub setup; GitHub owner/repo is derived from it.
   default: ""
 
 github_repository:

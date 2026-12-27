@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Skip the `github_repository` prompt when the slug is derived from a GitHub `git_remote` URL.
 - Clarify `git_remote` and `github_repository` prompt help text with examples.
 - Allow repository admins to bypass `main` branch protection (`enforce_admins: false`).
+- Ask `git_remote` before `project_name` and derive `project_name` (normalized to kebab-case) and `github_repository` from the URL when possible, skipping those prompts.
+- Require Copier 9.19+ so `ask` prompt conditions are honored instead of silently prompting.
 
 [Unreleased]: https://github.com/jucrramirez/cookie-monster/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/jucrramirez/cookie-monster/releases/tag/v0.1.0
