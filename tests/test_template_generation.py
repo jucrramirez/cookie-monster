@@ -169,6 +169,36 @@ def test_github_repository_defaults_from_git_remote(*, tmp_path: Path) -> None:
     assert "github_repository: acme/derived-repo" in answers
 
 
+def test_project_name_defaults_from_git_remote(*, tmp_path: Path) -> None:
+    target = tmp_path / "generated"
+    result = HARNESS.run(
+        cmd=[
+            "uvx",
+            "copier",
+            "copy",
+            "--trust",
+            "--defaults",
+            "--data",
+            "project_mode=production",
+            "--data",
+            f"python_version={STANDARD_SCENARIO.python_version}",
+            "--data",
+            "git_remote=git@github.com:acme/My_Derived.Repo.git",
+            "--skip-tasks",
+            str(REPO_ROOT),
+            str(target),
+        ],
+        cwd=tmp_path,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    answers = (target / ".copier-answers.yml").read_text()
+    assert "project_name: my-derived-repo" in answers
+    assert "package_name: my_derived_repo" in answers
+    assert "github_repository: acme/My_Derived.Repo" in answers
+    assert 'name = "my-derived-repo"' in (target / "pyproject.toml").read_text()
+
+
 @pytest.mark.parametrize("mode", ["production", "exploratory"])
 def test_no_runtime_project_variable_yaml(*, tmp_path: Path, mode: str) -> None:
     target = HARNESS.copy_template(tmp_path=tmp_path, mode=mode, scenario=STANDARD_SCENARIO)
