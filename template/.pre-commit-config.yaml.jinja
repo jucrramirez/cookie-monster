@@ -56,10 +56,10 @@ repos:
         files: ^src/.*\.py$
         pass_filenames: false
         stages: [pre-push]
-{% if project_mode == 'exploratory' %}
+{%- if project_mode == 'exploratory' %}
 
   - repo: https://github.com/kynan/nbstripout
     rev: 0.8.1
     hooks:
       - id: nbstripout
-{% endif %}
+{%- endif %}

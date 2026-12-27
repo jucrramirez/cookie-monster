@@ -31,5 +31,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Ask `git_remote` before `project_name` and derive `project_name` (normalized to kebab-case) and `github_repository` from the URL when possible, skipping those prompts.
 - Require Copier 9.19+ so `ask` prompt conditions are honored instead of silently prompting.
 
+### Fixed
+
+- Generated projects pass the pre-commit quality gate on first run: normalized trailing newlines in `.env.example`, `CHANGELOG.md`, and `.pre-commit-config.yaml` Jinja templates, and added cell IDs to `notebooks/starter.ipynb`.
+
 [Unreleased]: https://github.com/jucrramirez/cookie-monster/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/jucrramirez/cookie-monster/releases/tag/v0.1.0
