@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Mode-conditional CI, pre-commit, exploratory notebook scaffold, and `.env.example` for generated projects.
 - Full quality toolchain for the template repo and generated projects: Ruff, mypy, complexipy, import-linter, pip-audit, convention tests, and coverage gates.
 - Maintainer documentation (`docs/template-usage.md`, `docs/template-design.md`) and repository `CHANGELOG.md`.
+- Generated `.github/dependabot.yml` for `uv` (updates `pyproject.toml` and `uv.lock`) and GitHub Actions, targeting `develop`.
+- Generated `scripts/setup-github.sh` that validates public repository visibility, creates `develop`, and protects `main`; `gh` installation instructions added to generated and repository READMEs.
+- Generated CI runs on pushes to both `main` and `develop`.
 
 ### Changed
 

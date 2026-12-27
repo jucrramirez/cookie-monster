@@ -70,6 +70,19 @@ This path is what integration tests in the template repository use.
 - **production** — `src/` package, tests, docs, CI, and pre-commit only. No notebooks or notebook tooling.
 - **exploratory** — same baseline plus `notebooks/starter.ipynb`, `files/` data directories, path helpers, **JupyterLab**, `ipykernel`, and `nbstripout`.
 
+## GitHub setup in generated projects
+
+Generated projects include `.github/dependabot.yml` for `uv` (Dependabot updates `pyproject.toml` and rebuilds `uv.lock` when needed) and GitHub Actions. Dependabot pull requests target `develop`.
+
+Install the [GitHub CLI (`gh`)](https://cli.github.com/) (`brew install gh` on macOS, `sudo pacman -S github-cli` on Arch, `sudo dnf install gh` on Fedora, `sudo apt update && sudo apt install gh` on Debian/Ubuntu), then run:
+
+```bash
+gh auth login
+bash scripts/setup-github.sh https://github.com/OWNER/REPO
+```
+
+The script verifies the repository is public (branch protection on GitHub Free requires a public repository), creates `develop` from `main`, and protects `main` (pull requests and the CI `quality` check required).
+
 ## Update an existing project
 
 From inside a **generated** project (Copier reads `.copier-answers.yml` and re-downloads the template if needed):
