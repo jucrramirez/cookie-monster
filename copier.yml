@@ -15,7 +15,7 @@ _tasks:
   - command:
       - bash
       - scripts/bootstrap.sh
-      - "{{ _copier_conf.dst_path }}"
+      - "."
       - "{{ git_remote }}"
       - "{{ github_repository }}"
     when: "{{ _copier_operation == 'copy' }}"

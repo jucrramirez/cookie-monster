@@ -518,3 +518,30 @@ def test_bootstrap_script_initializes_git_and_skips_private_repo(*, tmp_path: Pa
     )
     assert "Initial commit" in log.stdout
     assert "branches/main/protection" not in log_path.read_text()
+
+def test_copier_relative_destination_runs_bootstrap(*, tmp_path: Path) -> None:
+    target_name = STANDARD_SCENARIO.project_name
+    result = HARNESS.run(
+        cmd=[
+            "uvx",
+            "copier",
+            "copy",
+            "--trust",
+            "--defaults",
+            "--data",
+            f"project_name={target_name}",
+            "--data",
+            f"package_name={STANDARD_SCENARIO.package_name}",
+            "--data",
+            "project_mode=production",
+            "--data",
+            f"python_version={STANDARD_SCENARIO.python_version}",
+            str(REPO_ROOT),
+            target_name,
+        ],
+        cwd=tmp_path,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (tmp_path / target_name / ".git").is_dir()
+    assert "Destination path" not in result.stdout + result.stderr

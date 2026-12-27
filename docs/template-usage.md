@@ -11,7 +11,7 @@ Requires [uv](https://docs.astral.sh/uv/) (for `uvx`). Copier downloads the temp
 Interactive (Copier prompts for `git_remote` first; when it is a URL, `project_name` is derived from the repository name, otherwise Copier asks for it. It then prompts for `project_mode`, Python version, and optional metadata):
 
 ```bash
-uvx copier copy --trust https://github.com/jucrramirez/cookie-monster.git ./my-app
+uvx copier copy --trust --vcs-ref=main https://github.com/jucrramirez/cookie-monster.git ./my-app
 ```
 
 Use `./my-app` or an existing initialized/cloned repository (or a new path Copier can create). A non-empty destination triggers a warning and confirmation prompt because existing files may be replaced; answer yes to continue or press Ctrl-C to cancel. Copier also asks before overwriting each existing file unless `--overwrite` is passed.
