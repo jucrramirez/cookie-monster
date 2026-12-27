@@ -17,6 +17,21 @@ cd "$dst_path" || exit 0
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+normalize_repo() {
+  local input="$1"
+  input="${input%.git}"
+  input="${input%/}"
+  if [[ "$input" =~ ^https?://github\.com/([^/]+)/([^/]+)$ ]]; then
+    printf '%s/%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+  elif [[ "$input" =~ ^git@github\.com:([^/]+)/([^/]+)$ ]]; then
+    printf '%s/%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+  elif [[ "$input" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+    printf '%s\n' "$input"
+  else
+    return 1
+  fi
+}
+
 commit_if_needed() {
   if [[ -z "$(git status --porcelain 2>/dev/null)" ]]; then
     note "Nothing to commit."
@@ -71,6 +86,37 @@ if ! gh auth status >/dev/null 2>&1; then
   else
     warn "gh is not authenticated and no interactive terminal is available; skipping GitHub setup."
     exit 0
+  fi
+fi
+
+repo="$(normalize_repo "$github_target" 2>/dev/null || true)"
+if [[ -z "$repo" ]]; then
+  warn "Could not parse GitHub repository '$github_target'; skipping GitHub setup."
+  exit 0
+fi
+
+if ! gh repo view "$repo" >/dev/null 2>&1; then
+  note "Creating public GitHub repository ${repo}..."
+  if ! gh repo create "$repo" --public --source=. --remote=origin --push >/dev/null; then
+    warn "Could not create or push repository ${repo}; skipping GitHub setup."
+    exit 0
+  fi
+  note "Created ${repo} and pushed main."
+else
+  if ! gh api "repos/${repo}/git/ref/heads/main" >/dev/null 2>&1; then
+    if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+      warn "No local commit to push to ${repo}; skipping GitHub setup."
+      exit 0
+    fi
+    if ! git remote get-url origin >/dev/null 2>&1; then
+      git remote add origin "https://github.com/${repo}.git"
+    fi
+    note "Pushing main to ${repo}..."
+    if ! git push -u origin HEAD:main >/dev/null; then
+      warn "Could not push main to ${repo}; skipping GitHub setup."
+      exit 0
+    fi
+    note "Pushed main to ${repo}."
   fi
 fi
 
