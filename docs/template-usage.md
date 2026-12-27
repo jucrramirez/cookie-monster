@@ -14,7 +14,7 @@ Interactive (Copier prompts for `project_name`, `project_mode`, Python version, 
 uvx copier copy --trust https://github.com/jucrramirez/cookie-monster.git ./my-app
 ```
 
-Use `./my-app` or any **empty** directory (or a new path Copier can create). The destination must not contain other files.
+Use `./my-app` or an existing initialized/cloned repository (or a new path Copier can create). A non-empty destination triggers a warning and confirmation prompt because existing files may be replaced; answer yes to continue or press Ctrl-C to cancel. Copier also asks before overwriting each existing file unless `--overwrite` is passed.
 
 Pin a release tag or branch when you want a fixed template revision:
 
@@ -39,12 +39,13 @@ uvx copier copy --trust --defaults \
   https://github.com/jucrramirez/cookie-monster.git ./my-app
 ```
 
-Set `project_mode` to `exploratory` for notebooks and JupyterLab. Set `github_repository` to your `owner/repo` on GitHub so `CHANGELOG.md` gets comparison links.
+Set `project_mode` to `exploratory` for notebooks and JupyterLab. Set `github_repository` to your `owner/repo` on GitHub so `CHANGELOG.md` gets comparison links; when `git_remote` is a GitHub URL, the default is parsed from it automatically.
 
 ### Copier questions
 
 | Question | Purpose |
 | --- | --- |
+| `confirm_overwrite` | Asked only for non-empty destinations without `.copier-answers.yml`; require `true` to allow replacing files |
 | `project_name` | Kebab-case directory and distribution name |
 | `package_name` | Python import name (defaults from `project_name`) |
 | `project_mode` | `production` or `exploratory` |
@@ -74,14 +75,16 @@ This path is what integration tests in the template repository use.
 
 Generated projects include `.github/dependabot.yml` for `uv` (Dependabot updates `pyproject.toml` and rebuilds `uv.lock` when needed) and GitHub Actions. Dependabot pull requests target `develop`.
 
-Install the [GitHub CLI (`gh`)](https://cli.github.com/) (`brew install gh` on macOS, `sudo pacman -S github-cli` on Arch, `sudo dnf install gh` on Fedora, `sudo apt update && sudo apt install gh` on Debian/Ubuntu), then run:
+During `copier copy`, `scripts/bootstrap.sh` runs automatically with the destination path and the `git_remote`/`github_repository` answers. It initializes a git repository on `main` and creates an `Initial commit` when needed; an existing repository with commits is left with changes uncommitted. It then checks GitHub when a repository URL/slug was provided: if `gh` is missing or not authenticated without an interactive terminal it skips with a message; in an interactive terminal it runs `gh auth login` as needed. Private repositories are skipped because branch protection on GitHub Free requires a public repository. If the repository is public, it creates `develop` and protects `main`.
+
+For manual setup after pushing `main` to GitHub, install the [GitHub CLI (`gh`)](https://cli.github.com/) (`brew install gh` on macOS, `sudo pacman -S github-cli` on Arch, `sudo dnf install gh` on Fedora, `sudo apt update && sudo apt install gh` on Debian/Ubuntu), then run:
 
 ```bash
 gh auth login
 bash scripts/setup-github.sh https://github.com/OWNER/REPO
 ```
 
-The script verifies the repository is public (branch protection on GitHub Free requires a public repository), creates `develop` from `main`, and protects `main` (pull requests and the CI `quality` check required).
+The script verifies the repository is public (branch protection on GitHub Free requires a public repository), creates `develop` from `main` if needed, and protects `main` (pull requests and the CI `quality` check required). It exits without changing anything when the repository is private.
 
 ## Update an existing project
 

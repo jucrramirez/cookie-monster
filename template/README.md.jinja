@@ -55,14 +55,16 @@ sudo apt update && sudo apt install gh
 
 Dependabot is configured in `.github/dependabot.yml` for `uv` (updates `pyproject.toml` and rebuilds `uv.lock` when needed) and `github-actions`, with pull requests targeting `develop`.
 
-Once per repository, authenticate `gh` and run the setup script with the repository URL:
+During `copier copy`, `scripts/bootstrap.sh` initializes git on `main` and creates an `Initial commit` when needed. If a GitHub remote or `github_repository` was supplied, it also runs GitHub setup automatically: it starts interactive `gh auth login` when needed, skips with a message if `gh` is missing or unavailable, and skips private repositories (branch protection on GitHub Free requires a public repository). An existing repository with commits is left with changes uncommitted.
+
+Once the repository exists on GitHub and `main` has been pushed, you can also authenticate `gh` and run the setup script manually with the repository URL:
 
 ```bash
 gh auth login
 bash scripts/setup-github.sh https://github.com/OWNER/REPO
 ```
 
-The script checks that the repository is public (branch protection on GitHub Free requires a public repository), creates `develop` from `main` if needed, and protects `main` with pull requests and the CI `quality` check required.
+The script checks that the repository is public, creates `develop` from `main` if needed, and protects `main` with pull requests and the CI `quality` check required.
 
 ## Usage
 
