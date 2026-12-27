@@ -519,6 +519,7 @@ def test_bootstrap_script_initializes_git_and_skips_private_repo(*, tmp_path: Pa
     assert "Initial commit" in log.stdout
     assert "branches/main/protection" not in log_path.read_text()
 
+
 def test_copier_relative_destination_runs_bootstrap(*, tmp_path: Path) -> None:
     target_name = STANDARD_SCENARIO.project_name
     result = HARNESS.run(
