@@ -18,7 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Generated `scripts/setup-github.sh` that validates public repository visibility, creates `develop`, and protects `main`; `gh` installation instructions added to generated and repository READMEs.
 - Generated CI runs on pushes to both `main` and `develop`.
 - Non-empty destinations (including cloned repositories) are supported with a `confirm_overwrite` warning prompt.
-- Generated `scripts/bootstrap.sh` post-copy task initializes git on `main` with an initial commit when needed and automates GitHub setup using the supplied URL, including interactive `gh auth login`, skipping when `gh` is missing, unauthenticated non-interactively, or the repository is private.
+- Generated `scripts/bootstrap.sh` post-copy task initializes git on `main` with an initial commit when needed and automates GitHub setup using the supplied URL, including interactive `gh auth login`, creating a public repository and pushing `main` when missing, and skipping when `gh` is missing, unauthenticated non-interactively, or the repository is private.
+- `use_copier_answers` prompt asks first when an existing `.copier-answers.yml` is present; answering no ignores previous answers and removes the file.
 - `scripts/setup-github.sh` treats private repositories as a skip with a message (exit code 2) instead of an error before mutation.
 
 ### Changed

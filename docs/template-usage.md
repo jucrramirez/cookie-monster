@@ -45,8 +45,9 @@ Set `project_mode` to `exploratory` for notebooks and JupyterLab. Set `github_re
 
 | Question | Purpose |
 | --- | --- |
-| `confirm_overwrite` | Asked only for non-empty destinations without `.copier-answers.yml`; require `true` to allow replacing files |
-| `git_remote` | Asked first; optional full Git remote URL passed to `scripts/bootstrap.sh` for GitHub setup, e.g. `https://github.com/acme/my-app.git` or `git@github.com:acme/my-app.git`. The repository name is derived from it when possible |
+| `use_copier_answers` | Asked first when the destination already has `.copier-answers.yml`; answering no ignores previous answers and removes the file |
+| `confirm_overwrite` | Asked only for non-empty destinations without a usable `.copier-answers.yml`; require `true` to allow replacing files |
+| `git_remote` | Optional full Git remote URL passed to `scripts/bootstrap.sh` for GitHub setup, e.g. `https://github.com/acme/my-app.git` or `git@github.com:acme/my-app.git`. The repository name is derived from it when possible |
 | `project_name` | Kebab-case directory and distribution name; normalized from the repository name in `git_remote` when possible, otherwise asked (and still overridable with `--data project_name=...`) |
 | `package_name` | Python import name (defaults from `project_name`) |
 | `project_mode` | `production` or `exploratory` |
@@ -54,7 +55,7 @@ Set `project_mode` to `exploratory` for notebooks and JupyterLab. Set `github_re
 | `author_name` / `author_email` | Optional `pyproject.toml` authors |
 | `github_repository` | Optional `owner/repo` slug (not a URL) for changelog release links; derived from a GitHub `git_remote` and skipped when derived |
 
-Answers are saved in the generated `.copier-answers.yml` together with the template URL so `uvx copier update` can fetch changes later.
+Answers are saved in the generated `.copier-answers.yml` together with the template URL so `uvx copier update` can fetch changes later. When a destination already has `.copier-answers.yml`, the first prompt asks whether to reuse it; answering no ignores those answers and removes the file.
 
 ## Generate from a local clone (maintainers)
 
@@ -75,7 +76,7 @@ This path is what integration tests in the template repository use.
 
 Generated projects include `.github/dependabot.yml` for `uv` (Dependabot updates `pyproject.toml` and rebuilds `uv.lock` when needed) and GitHub Actions. Dependabot pull requests target `develop`.
 
-During `copier copy`, `scripts/bootstrap.sh` runs automatically with the destination path and the `git_remote`/`github_repository` answers. It initializes a git repository on `main` and creates an `Initial commit` when needed; an existing repository with commits is left with changes uncommitted. It then checks GitHub when a repository URL/slug was provided: if `gh` is missing or not authenticated without an interactive terminal it skips with a message; in an interactive terminal it runs `gh auth login` as needed. Private repositories are skipped because branch protection on GitHub Free requires a public repository. If the repository is public, it creates `develop` and protects `main`.
+During `copier copy`, `scripts/bootstrap.sh` runs automatically with the destination path and the `git_remote`/`github_repository` answers. It initializes a git repository on `main` and creates an `Initial commit` when needed; an existing repository with commits is left with changes uncommitted. It then checks GitHub when a repository URL/slug was provided: if `gh` is missing or not authenticated without an interactive terminal it skips with a message; in an interactive terminal it runs `gh auth login` as needed. If the GitHub repository does not exist, it creates it as a public repository and pushes `main`; if it exists without `main`, it pushes `main`. Private repositories are skipped because branch protection on GitHub Free requires a public repository. If the repository is public and has `main`, it creates `develop` and protects `main`.
 
 For manual setup after pushing `main` to GitHub, install the [GitHub CLI (`gh`)](https://cli.github.com/) (`brew install gh` on macOS, `sudo pacman -S github-cli` on Arch, `sudo dnf install gh` on Fedora, `sudo apt update && sudo apt install gh` on Debian/Ubuntu), then run:
 

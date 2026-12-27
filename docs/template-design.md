@@ -20,7 +20,8 @@ Cookie-monster is one Copier template with two mutually exclusive generated layo
 - Version checks: `bash ci/release.sh check-consistency` (pyproject, uv.lock, CHANGELOG, `__version__`); PR CI runs `check-bump` against the base branch.
 - Dependabot tracks `uv` (updating `pyproject.toml` and `uv.lock`) and GitHub Actions, targeting `develop`; CI runs on pushes to `main` and `develop`.
 - `scripts/setup-github.sh` validates repository visibility via `gh`, creates `develop` from `main`, and protects `main` (pull request + `quality` status check). On GitHub Free this requires a public repository; private repositories are skipped with a message.
-- `scripts/bootstrap.sh` runs as a Copier post-copy task with the destination path and `git_remote`/`github_repository`: it initializes `main` and commits new repositories, invokes interactive `gh auth login` when needed, and skips GitHub setup when `gh` is unavailable or the repository is private.
+- `scripts/bootstrap.sh` runs as a Copier post-copy task with the destination path and `git_remote`/`github_repository`: it initializes `main` and commits new repositories, invokes interactive `gh auth login` when needed, creates a public GitHub repository and pushes `main` when missing, pushes `main` when the repository exists without it, and skips GitHub setup when `gh` is unavailable or the repository is private.
+- .copier-answers.yml is reused only after the `use_copier_answers` prompt confirms; declining removes the file and uses fresh defaults.
 
 ### Production only
 
@@ -37,7 +38,8 @@ No `notebooks/`, `files/`, notebook dependencies, notebook hooks, or notebook bo
 
 - End users run `uvx copier copy` against the template **Git URL**; a local clone is only needed to develop the template.
 - Non-empty destinations are allowed after an explicit `confirm_overwrite` prompt warning that files may be replaced; Copier still asks before overwriting individual conflicting files unless `--overwrite` is passed.
-- GitHub setup never fails the copy: unavailable `gh`, private repositories, and not-yet-pushed repositories are skipped with a message.
+- GitHub setup never fails the copy: unavailable `gh`, private repositories, and repository creation/push failures are skipped with a message.
+- Existing `.copier-answers.yml` values are only reused after the `use_copier_answers` prompt; declining removes the file and uses fresh defaults.
 - No Sonar or domain-specific manuals tooling in generated projects.
 
 ## Verification
