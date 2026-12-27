@@ -93,15 +93,7 @@ github_repository:
     Optional GitHub owner/repo slug (NOT a full URL) for CHANGELOG links,
     e.g. OWNER/REPO. Auto-filled from a GitHub git_remote; press Enter to accept.
   ask: >-
-    {{ not (git_remote and (git_remote | regex_search('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)[^/]+/[^/]+/?
-    {% if git_remote and (git_remote | regex_search('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)[^/]+/[^/]+/?$')) -%}
-    {{ git_remote | regex_replace('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)', '') | regex_replace('\\.git$', '') | regex_replace('/$', '') }}
-    {%- endif %}
-  validator: >-
-    {% if github_repository and not (github_repository | regex_search('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')) %}
-    github_repository must be owner/repo
-    {% endif %}
-))) }}
+    {{ not (git_remote and (git_remote | regex_search('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)[^/]+/[^/]+/?$'))) }}
   default: >-
     {% if git_remote and (git_remote | regex_search('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)[^/]+/[^/]+/?$')) -%}
     {{ git_remote | regex_replace('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)', '') | regex_replace('\\.git$', '') | regex_replace('/$', '') }}
