@@ -39,7 +39,7 @@ uvx copier copy --trust --defaults \
   https://github.com/jucrramirez/cookie-monster.git ./my-app
 ```
 
-Set `project_mode` to `exploratory` for notebooks and JupyterLab. Set `github_repository` to your `owner/repo` on GitHub so `CHANGELOG.md` gets comparison links; when `git_remote` is a GitHub URL, the default is parsed from it automatically.
+Set `project_mode` to `exploratory` for notebooks and JupyterLab. Set `github_repository` to your `owner/repo` on GitHub so `CHANGELOG.md` gets comparison links; when `git_remote` is a GitHub URL, the slug is parsed from it automatically and this question is skipped.
 
 ### Copier questions
 
@@ -51,8 +51,8 @@ Set `project_mode` to `exploratory` for notebooks and JupyterLab. Set `github_re
 | `project_mode` | `production` or `exploratory` |
 | `python_version` | Minimum Python for the generated project (default `3.15`) |
 | `author_name` / `author_email` | Optional `pyproject.toml` authors |
-| `git_remote` | Optional remote URL recorded for your workflow |
-| `github_repository` | Optional `owner/repo` for changelog release links |
+| `git_remote` | Optional full Git remote URL passed to `scripts/bootstrap.sh` for GitHub setup, e.g. `https://github.com/acme/my-app.git` or `git@github.com:acme/my-app.git` |
+| `github_repository` | Optional `owner/repo` slug (not a URL) for changelog release links; auto-filled from a GitHub `git_remote` |
 
 Answers are saved in the generated `.copier-answers.yml` together with the template URL so `uvx copier update` can fetch changes later.
 

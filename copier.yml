@@ -81,12 +81,19 @@ author_email:
 
 git_remote:
   type: str
-  help: Optional Git remote URL
+  help: >-
+    Optional Git remote URL passed to scripts/bootstrap.sh for GitHub setup,
+    e.g. https://github.com/OWNER/REPO.git or git@github.com:OWNER/REPO.git.
+    Leave blank to skip GitHub setup; GitHub owner/repo is derived from it.
   default: ""
 
 github_repository:
   type: str
-  help: Optional GitHub slug (owner/repo) for CHANGELOG comparison links
+  help: >-
+    Optional GitHub owner/repo slug (NOT a full URL) for CHANGELOG links,
+    e.g. OWNER/REPO. Auto-filled from a GitHub git_remote; press Enter to accept.
+  ask: >-
+    {{ not (git_remote and (git_remote | regex_search('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)[^/]+/[^/]+/?$'))) }}
   default: >-
     {% if git_remote and (git_remote | regex_search('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)[^/]+/[^/]+/?$')) -%}
     {{ git_remote | regex_replace('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)', '') | regex_replace('\\.git$', '') | regex_replace('/$', '') }}
