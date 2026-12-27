@@ -69,7 +69,7 @@ Generated `README.md` includes the same instructions.
 Generate a new project **without cloning** this repository (Copier prompts for mode, names, and Python version):
 
 ```bash
-uvx copier copy --trust --vcs-ref=main https://github.com/jucrramirez/cookie-monster.git ./log-a-rhythm
+uvx copier copy --trust --vcs-ref=main https://github.com/jucrramirez/cookie-monster.git ./my-app
 ```
 
 `--vcs-ref=main` uses the current `main` branch instead of the latest release tag.

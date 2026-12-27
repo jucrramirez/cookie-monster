@@ -51,22 +51,23 @@ confirm_overwrite:
 
 git_remote:
   type: str
-  help: >-
-    Optional Git remote URL passed to scripts/bootstrap.sh for GitHub setup,
-    e.g. https://github.com/OWNER/REPO.git or git@github.com:OWNER/REPO.git.
-    Leave blank to skip GitHub setup. The repository name is derived from this URL.
+  help: Optional Git remote URL for GitHub setup (blank to skip).
   default: ""
   when: "{{ use_copier_answers }}"
 
 project_name:
   type: str
   help: >-
-    Kebab-case repository name. Derived from git_remote when possible;
-    asked only when no usable repository name can be derived.
+    Kebab-case repository name. Derived from git_remote or the destination
+    directory when possible; asked only when no usable name can be derived.
   default: >-
-    {{ (git_remote | regex_replace('/+$', '') | regex_replace('\\.git$', '') | regex_replace('^.*[/:]', '')) | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') }}
+    {%- set raw = git_remote if git_remote else (_copier_conf.dst_path | string) -%}
+    {%- set base = raw | regex_replace('/+$', '') | regex_replace('^.*[/:]', '') | regex_replace('\\.git$', '') -%}
+    {%- set name = base | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') -%}
+    {{ name if name else 'my-project' }}
   ask: >-
-    {% set name = (git_remote | regex_replace('/+$', '') | regex_replace('\\.git$', '') | regex_replace('^.*[/:]', '')) | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') %}
+    {%- set base = (git_remote | regex_replace('/+$', '') | regex_replace('^.*[/:]', '') | regex_replace('\\.git$', '')) -%}
+    {%- set name = base | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') -%}
     {{ not (git_remote and (name | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$'))) }}
   validator: >-
     {% if not (project_name | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$')) %}

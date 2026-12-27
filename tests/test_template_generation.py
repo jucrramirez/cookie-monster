@@ -783,3 +783,29 @@ def test_bootstrap_pushes_main_when_remote_repo_has_no_main(*, tmp_path: Path) -
     )
     assert has_main.returncode == 0
     assert "branches/main/protection" in log_path.read_text()
+
+
+def test_project_name_defaults_from_destination_without_git_remote(*, tmp_path: Path) -> None:
+    target_name = "my-blank-destination"
+    result = HARNESS.run(
+        cmd=[
+            "uvx",
+            "copier",
+            "copy",
+            "--trust",
+            "--defaults",
+            "--skip-tasks",
+            "--data",
+            "project_mode=production",
+            "--data",
+            f"python_version={STANDARD_SCENARIO.python_version}",
+            str(REPO_ROOT),
+            target_name,
+        ],
+        cwd=tmp_path,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    answers = (tmp_path / target_name / ".copier-answers.yml").read_text()
+    assert f"project_name: {target_name}" in answers
+    assert "package_name: my_blank_destination" in answers
