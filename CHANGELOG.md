@@ -36,6 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Generated projects pass the `pre-commit` quality gate on first run: normalized trailing newlines in `.env.example`, `CHANGELOG.md`, and `.pre-commit-config.yaml` Jinja templates, stored `notebooks/starter.ipynb` in canonical `nbformat` layout with stable cell IDs, and configured `nbstripout` with `--keep-id` so it does not rewrite them.
 - Bootstrap runs correctly when Copier is given a relative destination path.
+- `project_name` defaults to the destination directory name when `git_remote` is left blank, instead of failing validation before the prompt.
 
 [Unreleased]: https://github.com/jucrramirez/cookie-monster/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/jucrramirez/cookie-monster/releases/tag/v0.1.0
