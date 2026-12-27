@@ -69,8 +69,10 @@ Generated `README.md` includes the same instructions.
 Generate a new project **without cloning** this repository (Copier prompts for mode, names, and Python version):
 
 ```bash
-uvx copier copy --trust https://github.com/jucrramirez/cookie-monster.git ./my-app
+uvx copier copy --trust --vcs-ref=main https://github.com/jucrramirez/cookie-monster.git ./log-a-rhythm
 ```
+
+`--vcs-ref=main` uses the current `main` branch instead of the latest release tag.
 
 Only the `./my-app` directory remains on disk; the template is fetched from Git. Non-interactive flags, pinned tags (`--vcs-ref`), updates, and checks in generated projects are in [Template usage](docs/template-usage.md).
 
