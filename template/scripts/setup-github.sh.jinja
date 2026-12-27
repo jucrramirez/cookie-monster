@@ -78,7 +78,7 @@ gh api --method PUT "repos/${repo}/branches/main/protection" --input - >/dev/nul
     "strict": true,
     "contexts": ["quality"]
   },
-  "enforce_admins": true,
+  "enforce_admins": false,
   "required_pull_request_reviews": {
     "required_approving_review_count": 0
   },

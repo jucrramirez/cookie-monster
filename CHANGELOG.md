@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Repository `README.md` formats GitHub CLI (`gh`) installation commands in a code block.
 - Skip the `github_repository` prompt when the slug is derived from a GitHub `git_remote` URL.
 - Clarify `git_remote` and `github_repository` prompt help text with examples.
+- Allow repository admins to bypass `main` branch protection (`enforce_admins: false`).
 
 [Unreleased]: https://github.com/jucrramirez/cookie-monster/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/jucrramirez/cookie-monster/releases/tag/v0.1.0
