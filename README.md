@@ -31,6 +31,8 @@ One Copier template under `template/`, configured by root `copier.yml`. Answers 
 - **exploratory** — production baseline plus `notebooks/starter.ipynb`, `files/` workspaces, path helpers, JupyterLab, `ipykernel`, and `nbstripout`.
 - Configurable Python version propagated to `.python-version`, `requires-python`, and Ruff target settings.
 - Generated projects inherit Ruff, mypy, complexipy, import-linter, pip-audit, convention tests, coverage gate, and `ci/release.sh` consistency checks.
+- Dependabot for generated projects (`uv` updates `pyproject.toml` and rebuilds `uv.lock`, plus GitHub Actions), targeting `develop`.
+- Generated `scripts/setup-github.sh` creates `develop` and protects `main`; rejects private repos on the GitHub Free plan and requires the [GitHub CLI (`gh`)](https://cli.github.com/).
 
 ## Installation
 
@@ -43,7 +45,7 @@ uv run pre-commit install
 
 `pre-commit install` registers the hooks from `.pre-commit-config.yaml` (commit and pre-push).
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.15+. Generated projects only need uv; Copier is invoked via `uvx`.
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.15+. Generated projects only need uv; Copier is invoked via `uvx`. The generated GitHub setup script also uses the [GitHub CLI (`gh`)](https://cli.github.com/) — install with `brew install gh` (macOS), `sudo pacman -S github-cli` (Arch), `sudo dnf install gh` (Fedora), or `sudo apt install gh` (Debian/Ubuntu); generated `README.md` includes the same instructions.
 
 ## Usage
 

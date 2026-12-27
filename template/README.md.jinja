@@ -33,7 +33,36 @@ uv sync --group dev
 uv run pre-commit install
 ```
 
-Requires [uv](https://docs.astral.sh/uv/) and Python {{ python_version }}+.
+Requires [uv](https://docs.astral.sh/uv/), Python {{ python_version }}+, and the [GitHub CLI (`gh`)](https://cli.github.com/) for the one-time GitHub setup.
+
+Install `gh`:
+
+```bash
+# macOS
+brew install gh
+
+# Arch Linux
+sudo pacman -S github-cli
+
+# Fedora
+sudo dnf install gh
+
+# Debian / Ubuntu
+sudo apt update && sudo apt install gh
+```
+
+## GitHub setup
+
+Dependabot is configured in `.github/dependabot.yml` for `uv` (updates `pyproject.toml` and rebuilds `uv.lock` when needed) and `github-actions`, with pull requests targeting `develop`.
+
+Once per repository, authenticate `gh` and run the setup script with the repository URL:
+
+```bash
+gh auth login
+bash scripts/setup-github.sh https://github.com/OWNER/REPO
+```
+
+The script checks that the repository is public (branch protection on GitHub Free requires a public repository), creates `develop` from `main` if needed, and protects `main` with pull requests and the CI `quality` check required.
 
 ## Usage
 

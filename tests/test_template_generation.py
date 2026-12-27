@@ -108,6 +108,8 @@ def test_generation_records_answers_and_common_files(*, tmp_path: Path, mode: st
     assert (target / ".pre-commit-config.yaml").exists()
     assert (target / ".github/workflows/ci.yml").exists()
     assert (target / ".github/workflows/release.yml").exists()
+    assert (target / ".github/dependabot.yml").exists()
+    assert (target / "scripts/setup-github.sh").exists()
     assert (target / "ci/release.sh").exists()
     assert (target / "CHANGELOG.md").exists()
     assert (target / "CONTRIBUTING.md").exists()
@@ -201,6 +203,20 @@ def test_tooling_common_without_sonar(*, tmp_path: Path, mode: str) -> None:
     assert "ci/release.sh check-consistency" in release_ci
     assert "complexipy" in pre_commit
     assert "mypy" in pre_commit
+    assert "branches: [main, develop]" in ci
+    dependabot = (target / ".github/dependabot.yml").read_text()
+    assert 'package-ecosystem: "uv"' in dependabot
+    assert 'package-ecosystem: "github-actions"' in dependabot
+    assert 'target-branch: "develop"' in dependabot
+    readme = (target / "README.md").read_text()
+    for command in (
+        "brew install gh",
+        "sudo pacman -S github-cli",
+        "sudo dnf install gh",
+        "sudo apt update && sudo apt install gh",
+        "scripts/setup-github.sh",
+    ):
+        assert command in readme
 
 
 def test_production_has_no_notebook_tooling(*, tmp_path: Path) -> None:
@@ -275,3 +291,65 @@ def test_production_env_example_omits_exploratory_secrets(*, tmp_path: Path) -> 
     target = HARNESS.copy_template(tmp_path=tmp_path, mode="production", scenario=STANDARD_SCENARIO)
     example_env = (target / ".env.example").read_text()
     assert "EXAMPLE_API_KEY" not in example_env
+
+
+def test_setup_github_script_visibility_and_branch_setup(*, tmp_path: Path) -> None:
+    target = HARNESS.copy_template(tmp_path=tmp_path, mode="production", scenario=STANDARD_SCENARIO)
+    stub_dir = tmp_path / "bin"
+    stub_dir.mkdir()
+    log_path = tmp_path / "gh.log"
+    stub = stub_dir / "gh"
+    stub.write_text(
+        "\n".join(
+            [
+                "#!/usr/bin/env bash",
+                "set -euo pipefail",
+                'echo "$*" >> "$GH_LOG"',
+                'if [[ "$1" == "auth" && "$2" == "status" ]]; then exit 0; fi',
+                'if [[ "$1" == "repo" && "$2" == "view" ]]; then',
+                '  if [[ "$3" == *private* ]]; then echo "true"; else echo "false"; fi',
+                "  exit 0",
+                "fi",
+                'if [[ "$1" == "api" ]]; then',
+                '  if [[ "$*" == *"git/ref/heads/develop"* ]]; then exit 1; fi',
+                '  if [[ "$*" == *"git/ref/heads/main"* ]]; then echo "main-sha"; exit 0; fi',
+                '  if [[ "$*" == *"git/refs"* ]]; then exit 0; fi',
+                '  if [[ "$*" == *"branches/main/protection"* ]]; then cat >/dev/null; exit 0; fi',
+                "fi",
+                "exit 0",
+                "",
+            ]
+        )
+    )
+    stub.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = str(stub_dir) + os.pathsep + env.get("PATH", "")
+    env["GH_LOG"] = str(log_path)
+
+    private_result = subprocess.run(
+        ["bash", "scripts/setup-github.sh", "https://github.com/acme/private-repo"],
+        cwd=target,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert private_result.returncode != 0
+    assert "private" in (private_result.stdout + private_result.stderr).lower()
+    assert "branches/main/protection" not in log_path.read_text()
+
+    log_path.unlink()
+    public_result = subprocess.run(
+        ["bash", "scripts/setup-github.sh", "git@github.com:acme/public-repo.git"],
+        cwd=target,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert public_result.returncode == 0, public_result.stdout + public_result.stderr
+    public_calls = log_path.read_text()
+    assert "repo view acme/public-repo" in public_calls
+    assert "git/refs" in public_calls
+    assert "refs/heads/develop" in public_calls
+    assert "branches/main/protection" in public_calls

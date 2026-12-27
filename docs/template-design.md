@@ -16,8 +16,10 @@ Cookie-monster is one Copier template with two mutually exclusive generated layo
 
 ### Common
 
-- `src/<package>/`, `tests/`, `docs/`, `CHANGELOG.md`, `CONTRIBUTING.md`, `ci/release.sh`, `scripts/quality.sh`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.env.example`, `.copier-answers.yml`.
+- `src/<package>/`, `tests/`, `docs/`, `CHANGELOG.md`, `CONTRIBUTING.md`, `ci/release.sh`, `scripts/quality.sh`, `scripts/setup-github.sh`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/dependabot.yml`, `.env.example`, `.copier-answers.yml`.
 - Version checks: `bash ci/release.sh check-consistency` (pyproject, uv.lock, CHANGELOG, `__version__`); PR CI runs `check-bump` against the base branch.
+- Dependabot tracks `uv` (updating `pyproject.toml` and `uv.lock`) and GitHub Actions, targeting `develop`; CI runs on pushes to `main` and `develop`.
+- `scripts/setup-github.sh` validates repository visibility via `gh`, creates `develop` from `main`, and protects `main` (pull request + `quality` status check). On GitHub Free this requires a public repository.
 
 ### Production only
 
