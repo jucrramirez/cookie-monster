@@ -18,7 +18,7 @@ jobs:
   rotate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Select logo for today (UTC)
         run: bash ci/rotate-readme-logo.sh
