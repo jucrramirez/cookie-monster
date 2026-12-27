@@ -546,3 +546,240 @@ def test_copier_relative_destination_runs_bootstrap(*, tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     assert (tmp_path / target_name / ".git").is_dir()
     assert "Destination path" not in result.stdout + result.stderr
+
+
+def test_copier_answers_can_be_reused_or_removed(*, tmp_path: Path) -> None:
+    target = tmp_path / STANDARD_SCENARIO.project_name
+    base_data = [
+        "--data",
+        f"project_name={STANDARD_SCENARIO.project_name}",
+        "--data",
+        f"package_name={STANDARD_SCENARIO.package_name}",
+        "--data",
+        "project_mode=production",
+        "--data",
+        f"python_version={STANDARD_SCENARIO.python_version}",
+    ]
+    first = HARNESS.run(
+        cmd=[
+            "uvx",
+            "copier",
+            "copy",
+            "--trust",
+            "--defaults",
+            "--skip-tasks",
+            *base_data,
+            "--data",
+            "author_name=Previous Author",
+            "--data",
+            "author_email=previous@example.com",
+            str(REPO_ROOT),
+            str(target),
+        ],
+        cwd=tmp_path,
+        check=False,
+    )
+    assert first.returncode == 0, first.stdout + first.stderr
+
+    keep = HARNESS.run(
+        cmd=[
+            "uvx",
+            "copier",
+            "copy",
+            "--trust",
+            "--defaults",
+            "--overwrite",
+            "--skip-tasks",
+            "--data",
+            "use_copier_answers=true",
+            "--data",
+            "confirm_overwrite=true",
+            str(REPO_ROOT),
+            str(target),
+        ],
+        cwd=tmp_path,
+        check=False,
+    )
+    assert keep.returncode == 0, keep.stdout + keep.stderr
+    answers = (target / ".copier-answers.yml").read_text()
+    assert "author_name: Previous Author" in answers
+    assert "author_email: previous@example.com" in answers
+
+    discard = HARNESS.run(
+        cmd=[
+            "uvx",
+            "copier",
+            "copy",
+            "--trust",
+            "--defaults",
+            "--overwrite",
+            "--data",
+            "use_copier_answers=false",
+            "--data",
+            "confirm_overwrite=true",
+            *base_data,
+            str(REPO_ROOT),
+            str(target),
+        ],
+        cwd=tmp_path,
+        check=False,
+    )
+    assert discard.returncode == 0, discard.stdout + discard.stderr
+    assert not (target / ".copier-answers.yml").exists()
+
+
+def test_bootstrap_creates_public_repo_and_configures_github(*, tmp_path: Path) -> None:
+    target = HARNESS.copy_template(tmp_path=tmp_path, mode="production", scenario=STANDARD_SCENARIO)
+    work = tmp_path / "new-repo"
+    work.mkdir()
+    (work / "README.md").write_text("new repo\n")
+    stub_dir = tmp_path / "gh-bin"
+    stub_dir.mkdir()
+    log_path = tmp_path / "create-gh.log"
+    created_path = tmp_path / "created"
+    stub = stub_dir / "gh"
+    stub.write_text(
+        "\n".join(
+            [
+                "#!/usr/bin/env bash",
+                "set -euo pipefail",
+                'echo "$*" >> "$GH_LOG"',
+                'if [[ "$1" == "auth" && "$2" == "status" ]]; then exit 0; fi',
+                'if [[ "$1" == "repo" && "$2" == "view" ]]; then',
+                '  if [[ ! -f "$GH_CREATED" ]]; then exit 1; fi',
+                '  if [[ "$*" == *"--json isPrivate"* ]]; then echo "false"; fi',
+                "  exit 0",
+                "fi",
+                'if [[ "$1" == "repo" && "$2" == "create" ]]; then touch "$GH_CREATED"; exit 0; fi',
+                'if [[ "$1" == "api" ]]; then',
+                '  if [[ "$*" == *"git/ref/heads/develop"* ]]; then exit 1; fi',
+                '  if [[ "$*" == *"branches/main/protection"* ]]; then cat >/dev/null; exit 0; fi',
+                '  if [[ "$*" == *"git/ref/heads/main"* ]]; then echo "main-sha"; exit 0; fi',
+                "  exit 0",
+                "fi",
+                "exit 0",
+                "",
+            ]
+        )
+    )
+    stub.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = str(stub_dir) + os.pathsep + env.get("PATH", "")
+    env["GH_LOG"] = str(log_path)
+    env["GH_CREATED"] = str(created_path)
+    env["GIT_AUTHOR_NAME"] = "Test User"
+    env["GIT_AUTHOR_EMAIL"] = "test@example.com"
+    env["GIT_COMMITTER_NAME"] = "Test User"
+    env["GIT_COMMITTER_EMAIL"] = "test@example.com"
+
+    result = subprocess.run(
+        [
+            "bash",
+            str(target / "scripts/bootstrap.sh"),
+            str(work),
+            "https://github.com/acme/new-repo",
+            "",
+        ],
+        cwd=work,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert created_path.exists()
+    calls = log_path.read_text()
+    assert "repo create acme/new-repo --public --source=. --remote=origin --push" in calls
+    assert "refs/heads/develop" in calls
+    assert "branches/main/protection" in calls
+
+
+def test_bootstrap_pushes_main_when_remote_repo_has_no_main(*, tmp_path: Path) -> None:
+    target = HARNESS.copy_template(tmp_path=tmp_path, mode="production", scenario=STANDARD_SCENARIO)
+    work = tmp_path / "existing-repo"
+    work.mkdir()
+    (work / "README.md").write_text("existing\n")
+    remote = tmp_path / "remote.git"
+    stub_dir = tmp_path / "gh-bin"
+    stub_dir.mkdir()
+    log_path = tmp_path / "push-gh.log"
+    stub = stub_dir / "gh"
+    stub.write_text(
+        "\n".join(
+            [
+                "#!/usr/bin/env bash",
+                "set -euo pipefail",
+                'echo "$*" >> "$GH_LOG"',
+                'if [[ "$1" == "auth" && "$2" == "status" ]]; then exit 0; fi',
+                'if [[ "$1" == "repo" && "$2" == "view" ]]; then',
+                '  if [[ "$*" == *"--json isPrivate"* ]]; then echo "false"; fi',
+                "  exit 0",
+                "fi",
+                'if [[ "$1" == "api" ]]; then',
+                '  if [[ "$*" == *"git/ref/heads/develop"* ]]; then exit 1; fi',
+                '  if [[ "$*" == *"git/ref/heads/main"* ]]; then',
+                '    if git --git-dir "$GH_REMOTE" show-ref --verify --quiet refs/heads/main; then',
+                '      echo "main-sha"; exit 0',
+                "    fi",
+                "    exit 1",
+                "  fi",
+                '  if [[ "$*" == *"branches/main/protection"* ]]; then cat >/dev/null; exit 0; fi',
+                "  exit 0",
+                "fi",
+                "exit 0",
+                "",
+            ]
+        )
+    )
+    stub.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = str(stub_dir) + os.pathsep + env.get("PATH", "")
+    env["GH_LOG"] = str(log_path)
+    env["GH_REMOTE"] = str(remote)
+    env["GIT_AUTHOR_NAME"] = "Test User"
+    env["GIT_AUTHOR_EMAIL"] = "test@example.com"
+    env["GIT_COMMITTER_NAME"] = "Test User"
+    env["GIT_COMMITTER_EMAIL"] = "test@example.com"
+    subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
+    subprocess.run(["git", "init", "-b", "main"], cwd=work, check=True, capture_output=True)
+    subprocess.run(["git", "add", "."], cwd=work, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "commit", "-m", "Initial commit"],
+        cwd=work,
+        check=True,
+        capture_output=True,
+        env=env,
+    )
+    subprocess.run(
+        [
+            "git",
+            "config",
+            f"url.{remote.as_uri()}.insteadOf",
+            "https://github.com/acme/existing-repo.git",
+        ],
+        cwd=work,
+        check=True,
+        capture_output=True,
+    )
+
+    result = subprocess.run(
+        [
+            "bash",
+            str(target / "scripts/bootstrap.sh"),
+            str(work),
+            "https://github.com/acme/existing-repo.git",
+            "",
+        ],
+        cwd=work,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    has_main = subprocess.run(
+        ["git", f"--git-dir={remote}", "show-ref", "--verify", "--quiet", "refs/heads/main"],
+        check=False,
+    )
+    assert has_main.returncode == 0
+    assert "branches/main/protection" in log_path.read_text()

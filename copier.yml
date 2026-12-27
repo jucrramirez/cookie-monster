@@ -14,11 +14,26 @@ _exclude:
 _tasks:
   - command:
       - bash
+      - -c
+      - rm -f .copier-answers.yml
+    when: "{{ _copier_operation == 'copy' and not use_copier_answers }}"
+  - command:
+      - bash
       - scripts/bootstrap.sh
       - "."
       - "{{ git_remote }}"
       - "{{ github_repository }}"
     when: "{{ _copier_operation == 'copy' }}"
+
+use_copier_answers:
+  type: bool
+  help: >-
+    Existing Copier answers were found in .copier-answers.yml. Use them?
+    Answer no to ignore them, remove the file, and enter fresh values.
+  when: >-
+    {% set dst = _copier_conf.dst_path | string %}
+    {% if (dst ~ '/.copier-answers.yml') | fileglob %}true{% else %}false{% endif %}
+  default: true
 
 confirm_overwrite:
   type: bool
@@ -27,7 +42,7 @@ confirm_overwrite:
     Press Ctrl-C to cancel.
   when: >-
     {% set dst = _copier_conf.dst_path | string %}
-    {% if (((dst ~ '/*') | fileglob) or ((dst ~ '/.*') | fileglob)) and not ((dst ~ '/.copier-answers.yml') | fileglob) %}true{% else %}false{% endif %}
+    {% if (((dst ~ '/*') | fileglob) or ((dst ~ '/.*') | fileglob)) and (not ((dst ~ '/.copier-answers.yml') | fileglob) or not use_copier_answers) %}true{% else %}false{% endif %}
   default: false
   validator: >-
     {% if not confirm_overwrite %}
@@ -41,6 +56,7 @@ git_remote:
     e.g. https://github.com/OWNER/REPO.git or git@github.com:OWNER/REPO.git.
     Leave blank to skip GitHub setup. The repository name is derived from this URL.
   default: ""
+  when: "{{ use_copier_answers }}"
 
 project_name:
   type: str
@@ -56,6 +72,7 @@ project_name:
     {% if not (project_name | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$')) %}
     project_name must be kebab-case
     {% endif %}
+  when: "{{ use_copier_answers }}"
 
 
 package_name:
@@ -66,6 +83,7 @@ package_name:
     {% if not (package_name | regex_search('^[a-z_][a-z0-9_]*$')) %}
     package_name must be a valid Python identifier
     {% endif %}
+  when: "{{ use_copier_answers }}"
 
 project_mode:
   type: str
@@ -74,6 +92,7 @@ project_mode:
     - production
     - exploratory
   default: production
+  when: "{{ use_copier_answers }}"
 
 python_version:
   type: str
@@ -83,16 +102,19 @@ python_version:
     {% if not (python_version | regex_search('^3\\.(1[5-9]|[2-9][0-9]+)(\\.[0-9]+)?$')) %}
     python_version must be at least 3.15
     {% endif %}
+  when: "{{ use_copier_answers }}"
 
 author_name:
   type: str
   help: Author name
   default: ""
+  when: "{{ use_copier_answers }}"
 
 author_email:
   type: str
   help: Author email
   default: ""
+  when: "{{ use_copier_answers }}"
 
 github_repository:
   type: str
@@ -109,3 +131,4 @@ github_repository:
     {% if github_repository and not (github_repository | regex_search('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')) %}
     github_repository must be owner/repo
     {% endif %}
+  when: "{{ use_copier_answers }}"

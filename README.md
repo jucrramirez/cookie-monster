@@ -23,7 +23,7 @@ flowchart LR
 
 ## Overview
 
-One Copier template under `template/`, configured by root `copier.yml`. Answers such as `python_version` and `project_mode` are stored in each generated project as `.copier-answers.yml`. Non-empty destinations require confirming a warning that existing files may be replaced.
+One Copier template under `template/`, configured by root `copier.yml`. Answers such as `python_version` and `project_mode` are stored in each generated project as `.copier-answers.yml`. When copying into a destination that already has `.copier-answers.yml`, the first prompt asks whether to use it; answering no ignores previous answers and removes the file. Non-empty destinations require confirming a warning that existing files may be replaced.
 
 ## Features
 
@@ -32,7 +32,7 @@ One Copier template under `template/`, configured by root `copier.yml`. Answers 
 - Configurable Python version propagated to `.python-version`, `requires-python`, and Ruff target settings.
 - Generated projects inherit Ruff, mypy, complexipy, import-linter, pip-audit, convention tests, coverage gate, and `ci/release.sh` consistency checks.
 - Dependabot for generated projects (`uv` updates `pyproject.toml` and rebuilds `uv.lock`, plus GitHub Actions), targeting `develop`.
-- Generated `scripts/bootstrap.sh` runs after copy to initialize git (`main` + initial commit when needed) and invoke GitHub setup using the supplied URL when `gh` is available and authenticated; interactive `gh auth login` is started automatically and missing `gh` is skipped.
+- Generated `scripts/bootstrap.sh` runs after copy to initialize git (`main` + initial commit when needed) and invoke GitHub setup using the supplied URL when `gh` is available and authenticated; it creates a public repository and pushes `main` when missing, starts interactive `gh auth login` automatically, and skips missing `gh`.
 - Generated `scripts/setup-github.sh` creates `develop` and protects `main`; skips private repos on the GitHub Free plan after a message and requires the [GitHub CLI (`gh`)](https://cli.github.com/).
 
 ## Installation
