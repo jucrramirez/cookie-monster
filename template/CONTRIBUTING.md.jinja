@@ -26,7 +26,7 @@ bash ci/release.sh check-consistency
 - `develop` — integration branch; feature and Dependabot pull requests target it.
 - `main` — protected release branch; merge via pull request with the `quality` CI check passing.
 
-Run `bash scripts/setup-github.sh <github-repo-url-or-owner/repo>` once per repository to create `develop` and protect `main` (GitHub Free requires a public repository).
+`scripts/bootstrap.sh` attempts this automatically after `copier copy`; you can also run `bash scripts/setup-github.sh <github-repo-url-or-owner/repo>` once per repository to create `develop` and protect `main` (GitHub Free requires a public repository; private repositories are skipped).
 
 ### Pull requests
 

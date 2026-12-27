@@ -13,12 +13,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Full quality toolchain for the template repo and generated projects: Ruff, mypy, complexipy, import-linter, pip-audit, convention tests, and coverage gates.
 - Maintainer documentation (`docs/template-usage.md`, `docs/template-design.md`) and repository `CHANGELOG.md`.
 - Generated `.github/dependabot.yml` for `uv` (updates `pyproject.toml` and `uv.lock`) and GitHub Actions, targeting `develop`.
+- `github_repository` defaults to the `owner/repo` slug parsed from a GitHub `git_remote` URL.
 - Generated `scripts/setup-github.sh` that validates public repository visibility, creates `develop`, and protects `main`; `gh` installation instructions added to generated and repository READMEs.
 - Generated CI runs on pushes to both `main` and `develop`.
+- Non-empty destinations (including cloned repositories) are supported with a `confirm_overwrite` warning prompt.
+- Generated `scripts/bootstrap.sh` post-copy task initializes git on `main` with an initial commit when needed and automates GitHub setup using the supplied URL, including interactive `gh auth login`, skipping when `gh` is missing, unauthenticated non-interactively, or the repository is private.
+- `scripts/setup-github.sh` treats private repositories as a skip with a message (exit code 2) instead of an error before mutation.
 
 ### Changed
 
 - Template repository harness `pyproject.toml` and `.env.example` (no longer manuals-parser artifacts).
+- Repository `README.md` formats GitHub CLI (`gh`) installation commands in a code block.
 
 [Unreleased]: https://github.com/jucrramirez/cookie-monster/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/jucrramirez/cookie-monster/releases/tag/v0.1.0

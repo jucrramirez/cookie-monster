@@ -11,14 +11,35 @@ _exclude:
   - >-
     {% if project_mode != 'exploratory' %}src/{{ package_name }}/notebook.py{% endif %}
 
+_tasks:
+  - command:
+      - bash
+      - scripts/bootstrap.sh
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ git_remote }}"
+      - "{{ github_repository }}"
+    when: "{{ _copier_operation == 'copy' }}"
+
+confirm_overwrite:
+  type: bool
+  help: >-
+    Destination is not empty; existing files may be replaced. Continue?
+    Press Ctrl-C to cancel.
+  when: >-
+    {% set dst = _copier_conf.dst_path | string %}
+    {% if (((dst ~ '/*') | fileglob) or ((dst ~ '/.*') | fileglob)) and not ((dst ~ '/.copier-answers.yml') | fileglob) %}true{% else %}false{% endif %}
+  default: false
+  validator: >-
+    {% if not confirm_overwrite %}
+    Refusing to copy into a non-empty destination. Answer yes to continue or press Ctrl-C to cancel.
+    {% endif %}
+
 project_name:
   type: str
   help: Kebab-case repository name
   validator: >-
     {% if not (project_name | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$')) %}
     project_name must be kebab-case
-    {% elif (_copier_conf.dst_path | string ~ '/*') | fileglob %}
-    destination directory must be empty
     {% endif %}
 
 
@@ -66,7 +87,10 @@ git_remote:
 github_repository:
   type: str
   help: Optional GitHub slug (owner/repo) for CHANGELOG comparison links
-  default: ""
+  default: >-
+    {% if git_remote and (git_remote | regex_search('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)[^/]+/[^/]+/?$')) -%}
+    {{ git_remote | regex_replace('^(?:git@github\\.com:|https?://(?:www\\.)?github\\.com/)', '') | regex_replace('\\.git$', '') | regex_replace('/$', '') }}
+    {%- endif %}
   validator: >-
     {% if github_repository and not (github_repository | regex_search('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')) %}
     github_repository must be owner/repo

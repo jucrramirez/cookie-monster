@@ -16,10 +16,11 @@ Cookie-monster is one Copier template with two mutually exclusive generated layo
 
 ### Common
 
-- `src/<package>/`, `tests/`, `docs/`, `CHANGELOG.md`, `CONTRIBUTING.md`, `ci/release.sh`, `scripts/quality.sh`, `scripts/setup-github.sh`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/dependabot.yml`, `.env.example`, `.copier-answers.yml`.
+- `src/<package>/`, `tests/`, `docs/`, `CHANGELOG.md`, `CONTRIBUTING.md`, `ci/release.sh`, `scripts/quality.sh`, `scripts/bootstrap.sh`, `scripts/setup-github.sh`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/dependabot.yml`, `.env.example`, `.copier-answers.yml`.
 - Version checks: `bash ci/release.sh check-consistency` (pyproject, uv.lock, CHANGELOG, `__version__`); PR CI runs `check-bump` against the base branch.
 - Dependabot tracks `uv` (updating `pyproject.toml` and `uv.lock`) and GitHub Actions, targeting `develop`; CI runs on pushes to `main` and `develop`.
-- `scripts/setup-github.sh` validates repository visibility via `gh`, creates `develop` from `main`, and protects `main` (pull request + `quality` status check). On GitHub Free this requires a public repository.
+- `scripts/setup-github.sh` validates repository visibility via `gh`, creates `develop` from `main`, and protects `main` (pull request + `quality` status check). On GitHub Free this requires a public repository; private repositories are skipped with a message.
+- `scripts/bootstrap.sh` runs as a Copier post-copy task with the destination path and `git_remote`/`github_repository`: it initializes `main` and commits new repositories, invokes interactive `gh auth login` when needed, and skips GitHub setup when `gh` is unavailable or the repository is private.
 
 ### Production only
 
@@ -35,8 +36,8 @@ No `notebooks/`, `files/`, notebook dependencies, notebook hooks, or notebook bo
 ## Safety
 
 - End users run `uvx copier copy` against the template **Git URL**; a local clone is only needed to develop the template.
-- Destination directory must be empty before `copier copy`.
-- Do not overwrite non-empty targets.
+- Non-empty destinations are allowed after an explicit `confirm_overwrite` prompt warning that files may be replaced; Copier still asks before overwriting individual conflicting files unless `--overwrite` is passed.
+- GitHub setup never fails the copy: unavailable `gh`, private repositories, and not-yet-pushed repositories are skipped with a message.
 - No Sonar or domain-specific manuals tooling in generated projects.
 
 ## Verification

@@ -54,9 +54,9 @@ if ! is_private="$(gh repo view "$repo" --json isPrivate --jq '.isPrivate' 2>&1)
 fi
 
 if [[ "$is_private" == "true" ]]; then
-  echo "Repository ${repo} is private." >&2
+  echo "Repository ${repo} is private; skipping branch protection." >&2
   echo "Branch protection on the GitHub Free plan requires a public repository (private repos need GitHub Pro)." >&2
-  exit 1
+  exit 2
 fi
 
 if gh api "repos/${repo}/git/ref/heads/develop" >/dev/null 2>&1; then

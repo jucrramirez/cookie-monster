@@ -15,7 +15,7 @@ Python **≥ 3.15** · [Apache-2.0](LICENSE) · [Changelog](CHANGELOG.md)
 
 ```mermaid
 flowchart LR
-  A[Template Git URL] -->|uvx copier copy| B[Empty target dir]
+  A[Template Git URL] -->|uvx copier copy| B[Target dir or cloned repo]
   B --> C{project_mode}
   C -->|production| D[src + tests + CI]
   C -->|exploratory| E[D + notebooks + files/]
@@ -23,7 +23,7 @@ flowchart LR
 
 ## Overview
 
-One Copier template under `template/`, configured by root `copier.yml`. Answers such as `python_version` and `project_mode` are stored in each generated project as `.copier-answers.yml`. The destination directory must be empty; Copier rejects non-empty targets.
+One Copier template under `template/`, configured by root `copier.yml`. Answers such as `python_version` and `project_mode` are stored in each generated project as `.copier-answers.yml`. Non-empty destinations require confirming a warning that existing files may be replaced.
 
 ## Features
 
@@ -32,7 +32,8 @@ One Copier template under `template/`, configured by root `copier.yml`. Answers 
 - Configurable Python version propagated to `.python-version`, `requires-python`, and Ruff target settings.
 - Generated projects inherit Ruff, mypy, complexipy, import-linter, pip-audit, convention tests, coverage gate, and `ci/release.sh` consistency checks.
 - Dependabot for generated projects (`uv` updates `pyproject.toml` and rebuilds `uv.lock`, plus GitHub Actions), targeting `develop`.
-- Generated `scripts/setup-github.sh` creates `develop` and protects `main`; rejects private repos on the GitHub Free plan and requires the [GitHub CLI (`gh`)](https://cli.github.com/).
+- Generated `scripts/bootstrap.sh` runs after copy to initialize git (`main` + initial commit when needed) and invoke GitHub setup using the supplied URL when `gh` is available and authenticated; interactive `gh auth login` is started automatically and missing `gh` is skipped.
+- Generated `scripts/setup-github.sh` creates `develop` and protects `main`; skips private repos on the GitHub Free plan after a message and requires the [GitHub CLI (`gh`)](https://cli.github.com/).
 
 ## Installation
 
@@ -45,7 +46,23 @@ uv run pre-commit install
 
 `pre-commit install` registers the hooks from `.pre-commit-config.yaml` (commit and pre-push).
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.15+. Generated projects only need uv; Copier is invoked via `uvx`. The generated GitHub setup script also uses the [GitHub CLI (`gh`)](https://cli.github.com/) — install with `brew install gh` (macOS), `sudo pacman -S github-cli` (Arch), `sudo dnf install gh` (Fedora), or `sudo apt install gh` (Debian/Ubuntu); generated `README.md` includes the same instructions.
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.15+. Generated projects only need uv; Copier is invoked via `uvx`. The generated GitHub setup script also uses the [GitHub CLI (`gh`)](https://cli.github.com/):
+
+```bash
+# macOS
+brew install gh
+
+# Arch Linux
+sudo pacman -S github-cli
+
+# Fedora
+sudo dnf install gh
+
+# Debian / Ubuntu
+sudo apt update && sudo apt install gh
+```
+
+Generated `README.md` includes the same instructions.
 
 ## Usage
 

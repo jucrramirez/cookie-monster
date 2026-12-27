@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Post-copy bootstrap: initialize local git, then configure GitHub when possible.
+set -uo pipefail
+
+dst_path="${1:-$PWD}"
+git_remote="${2:-}"
+github_repository="${3:-}"
+
+warn() { printf 'warning: %s\n' "$*" >&2; }
+note() { printf '%s\n' "$*"; }
+
+if [[ ! -d "$dst_path" ]]; then
+  warn "Destination path '$dst_path' does not exist; skipping repository setup."
+  exit 0
+fi
+cd "$dst_path" || exit 0
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+commit_if_needed() {
+  if [[ -z "$(git status --porcelain 2>/dev/null)" ]]; then
+    note "Nothing to commit."
+    return 0
+  fi
+  if ! git var GIT_AUTHOR_IDENT >/dev/null 2>&1 || ! git var GIT_COMMITTER_IDENT >/dev/null 2>&1; then
+    warn "Git user.name/user.email not configured; skipping initial commit."
+    return 0
+  fi
+  git add .
+  if git commit -m "Initial commit" >/dev/null; then
+    note "Created initial commit."
+  else
+    warn "Could not create initial commit; commit the generated files manually."
+  fi
+}
+
+if ! command -v git >/dev/null 2>&1; then
+  warn "git is not installed; skipping local repository setup."
+elif git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if git rev-parse --verify HEAD >/dev/null 2>&1; then
+    note "Existing git repository detected; leaving changes uncommitted."
+  else
+    commit_if_needed
+  fi
+else
+  if git init -b main >/dev/null 2>&1; then
+    commit_if_needed
+  else
+    warn "Could not initialize a git repository; run 'git init -b main' manually."
+  fi
+fi
+
+github_target="${git_remote:-$github_repository}"
+if [[ -z "$github_target" ]]; then
+  note "No git_remote or github_repository provided; skipping GitHub setup."
+  exit 0
+fi
+
+if ! command -v gh >/dev/null 2>&1; then
+  note "gh CLI not installed; skipping GitHub setup. Install it and run 'bash scripts/setup-github.sh ${github_target}' later."
+  exit 0
+fi
+
+if ! gh auth status >/dev/null 2>&1; then
+  if [[ -t 0 && -t 1 ]]; then
+    note "Authenticating with GitHub..."
+    if ! gh auth login; then
+      warn "gh authentication failed; skipping GitHub setup. Run 'gh auth login' and 'bash scripts/setup-github.sh ${github_target}' later."
+      exit 0
+    fi
+  else
+    warn "gh is not authenticated and no interactive terminal is available; skipping GitHub setup."
+    exit 0
+  fi
+fi
+
+setup_status=0
+bash "${SCRIPT_DIR}/setup-github.sh" "$github_target" || setup_status=$?
+if [[ "$setup_status" -eq 0 ]]; then
+  note "GitHub setup complete."
+elif [[ "$setup_status" -eq 2 ]]; then
+  note "GitHub setup skipped."
+else
+  warn "GitHub setup skipped; run 'bash scripts/setup-github.sh ${github_target}' after the repository exists and main is pushed."
+fi

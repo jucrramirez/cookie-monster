@@ -109,6 +109,7 @@ def test_generation_records_answers_and_common_files(*, tmp_path: Path, mode: st
     assert (target / ".github/workflows/ci.yml").exists()
     assert (target / ".github/workflows/release.yml").exists()
     assert (target / ".github/dependabot.yml").exists()
+    assert (target / "scripts/bootstrap.sh").exists()
     assert (target / "scripts/setup-github.sh").exists()
     assert (target / "ci/release.sh").exists()
     assert (target / "CHANGELOG.md").exists()
@@ -133,6 +134,39 @@ def test_custom_python_version_propagates(*, tmp_path: Path) -> None:
     assert (target / ".python-version").read_text().strip() == "3.16"
     pyproject = (target / "pyproject.toml").read_text()
     assert 'requires-python = ">=3.16"' in pyproject
+
+
+def test_github_repository_defaults_from_git_remote(*, tmp_path: Path) -> None:
+    target = tmp_path / STANDARD_SCENARIO.project_name
+    result = HARNESS.run(
+        cmd=[
+            "uvx",
+            "copier",
+            "copy",
+            "--trust",
+            "--defaults",
+            "--data",
+            f"project_name={STANDARD_SCENARIO.project_name}",
+            "--data",
+            f"package_name={STANDARD_SCENARIO.package_name}",
+            "--data",
+            "project_mode=production",
+            "--data",
+            f"python_version={STANDARD_SCENARIO.python_version}",
+            "--data",
+            "git_remote=https://github.com/acme/derived-repo.git",
+            "--skip-tasks",
+            str(REPO_ROOT),
+            str(target),
+        ],
+        cwd=tmp_path,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    changelog = (target / "CHANGELOG.md").read_text()
+    assert "https://github.com/acme/derived-repo/compare/" in changelog
+    answers = (target / ".copier-answers.yml").read_text()
+    assert "github_repository: acme/derived-repo" in answers
 
 
 @pytest.mark.parametrize("mode", ["production", "exploratory"])
@@ -182,6 +216,40 @@ def test_nonempty_target_is_not_overwritten(*, tmp_path: Path) -> None:
     )
     assert keep_file.read_text() == "preserve me"
     assert result.returncode != 0 or not (target / "pyproject.toml").exists()
+
+
+def test_nonempty_target_can_be_overwritten_when_confirmed(*, tmp_path: Path) -> None:
+    target = tmp_path / STANDARD_SCENARIO.project_name
+    target.mkdir()
+    keep_file = target / "keep.txt"
+    keep_file.write_text("preserve me")
+    result = HARNESS.run(
+        cmd=[
+            "uvx",
+            "copier",
+            "copy",
+            "--trust",
+            "--defaults",
+            "--overwrite",
+            "--data",
+            f"project_name={STANDARD_SCENARIO.project_name}",
+            "--data",
+            f"package_name={STANDARD_SCENARIO.package_name}",
+            "--data",
+            "project_mode=production",
+            "--data",
+            f"python_version={STANDARD_SCENARIO.python_version}",
+            "--data",
+            "confirm_overwrite=true",
+            str(REPO_ROOT),
+            str(target),
+        ],
+        cwd=tmp_path,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert keep_file.read_text() == "preserve me"
+    assert (target / "pyproject.toml").exists()
 
 
 @pytest.mark.parametrize("mode", ["production", "exploratory"])
@@ -353,3 +421,69 @@ def test_setup_github_script_visibility_and_branch_setup(*, tmp_path: Path) -> N
     assert "git/refs" in public_calls
     assert "refs/heads/develop" in public_calls
     assert "branches/main/protection" in public_calls
+
+
+def test_bootstrap_script_initializes_git_and_skips_private_repo(*, tmp_path: Path) -> None:
+    target = HARNESS.copy_template(tmp_path=tmp_path, mode="production", scenario=STANDARD_SCENARIO)
+    work = tmp_path / "existing-repo"
+    work.mkdir()
+    (work / "README.md").write_text("existing\n")
+    stub_dir = tmp_path / "gh-bin"
+    stub_dir.mkdir()
+    log_path = tmp_path / "bootstrap-gh.log"
+    stub = stub_dir / "gh"
+    stub.write_text(
+        "\n".join(
+            [
+                "#!/usr/bin/env bash",
+                "set -euo pipefail",
+                'echo "$*" >> "$GH_LOG"',
+                'if [[ "$1" == "auth" && "$2" == "status" ]]; then exit 0; fi',
+                'if [[ "$1" == "repo" && "$2" == "view" ]]; then echo "true"; exit 0; fi',
+                "exit 0",
+                "",
+            ]
+        )
+    )
+    stub.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = str(stub_dir) + os.pathsep + env.get("PATH", "")
+    env["GH_LOG"] = str(log_path)
+    env["GIT_AUTHOR_NAME"] = "Test User"
+    env["GIT_AUTHOR_EMAIL"] = "test@example.com"
+    env["GIT_COMMITTER_NAME"] = "Test User"
+    env["GIT_COMMITTER_EMAIL"] = "test@example.com"
+
+    result = subprocess.run(
+        [
+            "bash",
+            str(target / "scripts/bootstrap.sh"),
+            str(work),
+            "https://github.com/acme/private-repo",
+            "",
+        ],
+        cwd=work,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "private" in result.stderr.lower()
+    branch = subprocess.run(
+        ["git", "branch", "--show-current"],
+        cwd=work,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    assert branch.stdout.strip() == "main"
+    log = subprocess.run(
+        ["git", "log", "--oneline", "-1"],
+        cwd=work,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    assert "Initial commit" in log.stdout
+    assert "branches/main/protection" not in log_path.read_text()
