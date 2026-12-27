@@ -343,6 +343,7 @@ def test_exploratory_includes_notebook_layout(*, tmp_path: Path) -> None:
     assert "ipykernel" in pyproject
     assert "nbstripout" in pyproject
     assert "nbstripout" in pre_commit
+    assert "--keep-id" in pre_commit
     assert (target / "notebooks/starter.ipynb").exists()
     assert (target / "notebooks/README.md").exists()
     assert (target / "files/datasets").is_dir()
